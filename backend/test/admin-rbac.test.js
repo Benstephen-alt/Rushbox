@@ -134,7 +134,7 @@ test("multiple database roles and individual grants combine; unknown grants and 
   );
 });
 
-test("delivery and restaurant administrators cannot read finance; finance cannot manage administrators", (t) => {
+test("delivery administrators have scoped earnings visibility without payout authority; finance cannot manage administrators", (t) => {
   const f = fixture(t);
   for (const role of ["DELIVERY_ADMIN", "RESTAURANT_ADMIN"]) {
     f.assign("customer-1", [role]);
@@ -143,8 +143,22 @@ test("delivery and restaurant administrators cannot read finance; finance cannot
       permissions: f.rbac.effective("customer-1").permissions,
       mfaVerifiedAt: f.now(),
     };
-    for (const path of ["wallets", "payments", "ledger", "finance-v2"])
+    for (const path of [
+      "wallets",
+      "payments",
+      "ledger",
+      ...(role === "RESTAURANT_ADMIN" ? ["finance-v2"] : []),
+    ])
       assert.throws(() => f.rbac.authorize(session, path, "GET"), /permissions/);
+    if (role === "DELIVERY_ADMIN") {
+      assert.doesNotThrow(() => f.rbac.authorize(session, "finance-v2", "GET"));
+      for (const path of [
+        "finance-v2/pt-policy",
+        "finance-v2/pt-bulk",
+        "finance-v2/paystack-transfer",
+      ])
+        assert.throws(() => f.rbac.authorize(session, path, "POST", {}));
+    }
   }
   f.assign("customer-1", ["FINANCE_ADMIN"]);
   const finance = f.login("08010000001").session;

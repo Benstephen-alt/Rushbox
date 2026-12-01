@@ -122,3 +122,4 @@ export async function googleReverseGeocode(point) {
     placeId: result.results?.[0]?.place_id || null,
   };
 }
+

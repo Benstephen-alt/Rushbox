@@ -162,7 +162,12 @@ test(
       );
       const bankResponse = await request(
         "/api/finance/bank-save",
-        { bankCode: "MOCK", accountNumber: "0123456789", password },
+        {
+          bankCode: "MOCK",
+          accountNumber: "0123456789",
+          password,
+          ownershipConfirmed: true,
+        },
         partner,
       );
       assert.equal(bankResponse.status, 200);

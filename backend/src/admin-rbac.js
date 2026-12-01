@@ -279,6 +279,8 @@ export class AdminRbac {
       if (member && !this.scopeRows("partners", [member], session).length)
         throw adminError("This partner is outside your authorized services.");
     }
+    if (action === "finance-v2/pt-bulk")
+      this.requireAll(session, ["finance.settlements.manage", "finance.payouts.execute"]);
     if (action === "vendors/save") {
       const old = context.getState().vendors.find((row) => row.id === body.id);
       this.requireAll(session, [old ? "restaurants.edit" : "restaurants.create"]);
@@ -481,6 +483,16 @@ export class AdminRbac {
         });
     }
     if (action === "finance-v2") {
+      if (!has("administration.approvals.configure"))
+        delete result.notificationCandidates;
+      if (
+        !has(
+          "finance.reconciliation.view",
+          "finance.payouts.execute",
+          "finance.revenue.view",
+        )
+      )
+        delete result.treasury;
       const balances = result.trialBalance || [];
       result.authorizedBalances = balances
         .filter((row) =>

@@ -31,6 +31,8 @@ export const canonical = (value) =>
       : item,
   );
 const accountTypes = {
+  PT_CLEARING: ["DEBIT", false],
+  TRANSFER_EXPENSE: ["DEBIT", false],
   COMPENSATION_EXPENSE: ["DEBIT", false],
   PARTNER_DEBT: ["DEBIT", true],
   RESTAURANT_DEBT: ["DEBIT", true],

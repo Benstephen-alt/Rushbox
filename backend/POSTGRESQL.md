@@ -59,8 +59,8 @@ RUSHBOX_TRUST_PROXY=platform
 RUSHBOX_API_ONLY=true
 RUSHBOX_SINGLE_INSTANCE=true
 ADMIN_ORIGIN=https://YOUR-SEPARATE-ADMIN-DOMAIN
-PAYMENTS_PUBLIC_ORIGIN=https://rushboxadminserver.com
-ADMIN_SOCKET_URL=https://rushboxadminserver.com
+PAYMENTS_PUBLIC_ORIGIN=https://rushbox-production.up.railway.app
+ADMIN_SOCKET_URL=https://rushbox-production.up.railway.app
 ```
 
 Use a UTF8 PostgreSQL 16+ database with a direct verified-TLS endpoint. The schema must already exist (public is the default). The migration/import account needs table/index/sequence/function/trigger creation and ALTER TABLE privileges in that schema; it does not need PostgreSQL superuser or session_replication_role privileges.
@@ -105,7 +105,7 @@ The importer checks source/target columns, copies in foreign-key order, preserve
 - `HOST`: leave unset (the image binds 0.0.0.0). `PORT`: Railway provides it.
 - `RUSHBOX_TRUST_PROXY=platform`. Railway's edge sets `X-Forwarded-For` and `X-Forwarded-Proto`.
 - `RUSHBOX_DATA_DIRECTORY`: leave as the image default. PostgreSQL mode only uses it as scratch space.
-- Custom domain `rushboxadminserver.com` with Railway-managed HTTPS. Paystack webhook: `POST https://rushboxadminserver.com/api/payments/webhook`. Callback: `/api/payments/return`. WebSockets work through Railway's edge.
+- Custom domain `rushbox-production.up.railway.app` with Railway-managed HTTPS. Paystack webhook: `POST https://rushbox-production.up.railway.app/api/payments/webhook`. Callback: `/api/payments/return`. WebSockets work through Railway's edge.
 - Backups: enable Railway Postgres backups, and keep the encryption key backed up separately.
 
 ## Modified files

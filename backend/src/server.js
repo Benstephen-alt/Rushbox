@@ -1,3 +1,4 @@
+import { PaystackTreasury } from "./paystack-treasury.js";
 import { RuntimeDocuments } from "./runtime-documents.js";
 import { AccountCredentials } from "./account-credentials.js";
 import { PasswordRecovery } from "./password-recovery.js";
@@ -387,6 +388,32 @@ const finance = new FinancialRuntime(financialLedger, financialPricing, {
 });
 const financeBanks = new FinancialBankAccounts(finance);
 finance.transfers = new PaystackTransfers(finance, financeBanks);
+finance.treasury = new PaystackTreasury(finance, {
+  notify: ({ id, title, ownerIds }) => {
+    void enqueue(async () => {
+      const next = structuredClone(state);
+      for (const ownerId of ownerIds)
+        if (!next.notifications.some((row) => row.id === id + ":" + ownerId))
+          next.notifications.push({
+            id: id + ":" + ownerId,
+            customerId:
+              next.vendors.find((vendor) => vendor.id === ownerId)?.ownerUserId ||
+              ownerId,
+            title: "RushBox finance",
+            message: title,
+            createdAt: new Date().toISOString(),
+            read: false,
+          });
+      await persistDeliveryState(next);
+      state.notifications = next.notifications;
+      broadcastUpdate();
+    }).catch(() => {});
+  },
+});
+setInterval(
+  serialJob(() => finance.treasury.monitor()),
+  60000,
+).unref();
 payments.onTransferEvent = (body) => finance.transfers.event(body);
 setInterval(
   serialJob(() => finance.transfers.recover()),
@@ -580,6 +607,9 @@ const authentication = createAuthentication(
       resolvedUser.roles.push("ADMIN");
     if (staff && !staff.active)
       resolvedUser.roles = resolvedUser.roles.filter((role) => role !== "ADMIN");
+    resolvedUser.restaurantFinanceAccess = state.vendors.some(
+      (vendor) => vendor.ownerUserId === user.id && vendor.active !== false,
+    );
     return resolvedUser;
   },
   new MobileSessions(rideStore.database),
@@ -1258,35 +1288,54 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
       if (request.url.startsWith("/api/finance/")) {
         limitPartnerRequests(user, "finance");
         finance.requireActive();
-        const member = finance.member(user);
+        const member = finance.member(user, body.restaurantId ?? null);
+        const financeOwnerId = member.restaurantId || user.id;
         const operation = request.url.slice("/api/finance/".length);
         if (operation === "summary") {
-          const kinds = member.services.includes("TAXI_DRIVER")
-            ? ["DRIVER_AVAILABLE", "DRIVER_PENDING", "RIDER_AVAILABLE", "RIDER_PENDING"]
-            : ["RIDER_AVAILABLE", "RIDER_PENDING"];
-          const subscriptions = member.services.map((service) =>
-            finance.subscriptions.ensure(
-              user.id,
-              service === "TAXI_DRIVER" ? "taxi" : "rider",
-              { companyFleet: member.category === "COMPANY_FLEET" },
-            ),
-          );
-          const withdrawals = finance.list("withdrawals", user.id);
+          const kinds = member.services.includes("RESTAURANT")
+            ? ["RESTAURANT_AVAILABLE", "RESTAURANT_PENDING"]
+            : member.services.includes("TAXI_DRIVER")
+              ? ["DRIVER_AVAILABLE", "DRIVER_PENDING", "RIDER_AVAILABLE", "RIDER_PENDING"]
+              : ["RIDER_AVAILABLE", "RIDER_PENDING"];
+          const subscriptions = member.services
+            .filter((service) => service !== "RESTAURANT")
+            .map((service) =>
+              finance.subscriptions.ensure(
+                user.id,
+                service === "TAXI_DRIVER" ? "taxi" : "rider",
+                { companyFleet: member.category === "COMPANY_FLEET" },
+              ),
+            );
+          const withdrawals = finance.list("withdrawals", financeOwnerId);
           return sendJson(200, {
             environment: financialLedger.environment,
             category: member.category,
+            restaurantId: member.restaurantId || null,
+            restaurants: state.vendors
+              .filter(
+                (vendor) => vendor.ownerUserId === user.id && vendor.active !== false,
+              )
+              .map((vendor) => ({ id: vendor.id, name: vendor.name })),
             balances: Object.fromEntries(
-              kinds.map((kind) => [kind, financialLedger.balance(kind, user.id)]),
+              kinds.map((kind) => [kind, financialLedger.balance(kind, financeOwnerId)]),
             ),
             reservedKobo: withdrawals
-              .filter((row) => ["PENDING", "APPROVED", "PROCESSING"].includes(row.status))
+              .filter((row) =>
+                [
+                  "PENDING",
+                  "APPROVED",
+                  "AWAITING_FUNDS",
+                  "REQUIRES_REVIEW",
+                  "PROCESSING",
+                ].includes(row.status),
+              )
               .reduce((sum, row) => sum + row.amountKobo + row.feeKobo, 0),
             totalWithdrawnKobo: withdrawals
               .filter((row) => row.status === "PAID")
               .reduce((sum, row) => sum + row.amountKobo, 0),
-            journals: financialLedger.journals({ owner: user.id }),
+            journals: financialLedger.journals({ owner: financeOwnerId }),
             totalEarnedKobo: financialLedger
-              .journals({ owner: user.id })
+              .journals({ owner: financeOwnerId })
               .flatMap((row) =>
                 row.metadata.bookingId || row.reference.startsWith("company-period:")
                   ? row.lines
@@ -1294,12 +1343,14 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
               )
               .filter(
                 (line) =>
-                  line.owner_id === user.id &&
+                  line.owner_id === financeOwnerId &&
                   [
                     "DRIVER_AVAILABLE",
                     "RIDER_AVAILABLE",
                     "DRIVER_PENDING",
                     "RIDER_PENDING",
+                    "RESTAURANT_AVAILABLE",
+                    "RESTAURANT_PENDING",
                   ].includes(line.kind),
               )
               .reduce((sum, line) => sum + line.credit_kobo, 0),
@@ -1318,9 +1369,15 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
             withdrawals,
             subscriptions,
             subscriptionHistory: finance.list("subscriptions", user.id),
-            banks: financeBanks.list(user.id),
+            banks: financeBanks.list(financeOwnerId),
             withdrawalRules: financialPricing.require().config.withdrawal,
+            withdrawalPolicy: {
+              mode: finance.treasury.policy().mode,
+              bankChangeHoldHours: finance.treasury.policy().bankChangeHoldHours,
+              emergencyPaused: finance.treasury.policy().emergencyPaused,
+            },
             payoutsEnabled:
+              !finance.treasury.policy().emergencyPaused &&
               financialPricing.require().config.withdrawal.enabled &&
               (financialLedger.environment !== "live" || finance.livePayoutsApproved),
             payments: payments
@@ -1346,20 +1403,39 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
         if (operation === "withdraw")
           return sendJson(
             200,
-            await enqueue(() => {
+            await enqueue(async () => {
               if (!authentication.userForToken(token))
                 throw paymentError("Session expired", 401);
               finance.reauthenticate(user, body.password);
               const bank = finance.get("banks", body.bankId);
-              if (!["DRIVER_AVAILABLE", "RIDER_AVAILABLE"].includes(body.kind))
+              if (
+                !["DRIVER_AVAILABLE", "RIDER_AVAILABLE", "RESTAURANT_AVAILABLE"].includes(
+                  body.kind,
+                )
+              )
                 throw paymentError("Choose a partner earnings account", 403);
               if (
                 !member.services.includes(
-                  body.kind === "DRIVER_AVAILABLE" ? "TAXI_DRIVER" : "DELIVERY_RIDER",
+                  body.kind === "RESTAURANT_AVAILABLE"
+                    ? "RESTAURANT"
+                    : body.kind === "DRIVER_AVAILABLE"
+                      ? "TAXI_DRIVER"
+                      : "DELIVERY_RIDER",
                 )
               )
                 throw paymentError("This earnings account is not authorized", 403);
-              return finance.reserveWithdrawal(user.id, body.kind, body, bank);
+              if (member.status !== "ACTIVE")
+                throw paymentError(
+                  "Active partner approval is required for withdrawal",
+                  403,
+                );
+              const withdrawal = finance.reserveWithdrawal(
+                financeOwnerId,
+                body.kind,
+                body,
+                bank,
+              );
+              return (await finance.treasury.process(withdrawal.id)) || withdrawal;
             }),
           );
         if (operation === "subscription-pay")

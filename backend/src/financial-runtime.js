@@ -75,8 +75,39 @@ export class FinancialRuntime extends FinancialOperations {
     )
       throw financialError("Your current password is incorrect", 403);
   }
-  member(user) {
-    const member = this.partners.membership(user.id);
+  member(user, restaurantId = null) {
+    if (restaurantId !== null) {
+      const restaurant = this.getState().vendors.find(
+        (vendor) =>
+          vendor.ownerUserId === user.id &&
+          vendor.active !== false &&
+          (restaurantId === "owned" || vendor.id === restaurantId),
+      );
+      if (!restaurant)
+        throw financialError("Restaurant settlement access is not authorized", 403);
+      return {
+        userId: user.id,
+        restaurantId: restaurant.id,
+        services: ["RESTAURANT"],
+        status: "ACTIVE",
+        category: "INDEPENDENT_PARTNER",
+      };
+    }
+    const member =
+      this.partners.membership(user.id) ||
+      (this.getState().vendors.some(
+        (vendor) => vendor.ownerUserId === user.id && vendor.active !== false,
+      )
+        ? {
+            userId: user.id,
+            restaurantId: this.getState().vendors.find(
+              (vendor) => vendor.ownerUserId === user.id && vendor.active !== false,
+            ).id,
+            services: ["RESTAURANT"],
+            status: "ACTIVE",
+            category: "INDEPENDENT_PARTNER",
+          }
+        : null);
     if (!member || !["ACTIVE", "SUSPENDED", "INACTIVE"].includes(member.status))
       throw financialError("Approved partner account required", 403);
     return member;

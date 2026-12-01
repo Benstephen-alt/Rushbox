@@ -65,8 +65,21 @@ export class PaystackProvider {
       );
     }
     if (!response.ok || result.status !== true || !result.data)
-      throw fail(
-        "Paystack could not confirm this request. Check payment status and merchant configuration.",
+      throw Object.assign(
+        fail(
+          "Paystack could not confirm this request. Check payment status and merchant configuration.",
+        ),
+        {
+          // Kept for administrators and reconciliation; never sent to clients.
+          providerHttpStatus: response.status,
+          providerMessage: String(result?.message || "").slice(0, 200),
+          // A 4xx answer means Paystack received and refused the request. Rate
+          // limiting and request timeouts stay uncertain.
+          providerRejected:
+            response.status >= 400 &&
+            response.status < 500 &&
+            ![408, 429].includes(response.status),
+        },
       );
     return result.data;
   }

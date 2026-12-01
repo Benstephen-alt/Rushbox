@@ -83,7 +83,7 @@ const production = {
   PAYMENTS_MODE: "test",
   PAYSTACK_SECRET_KEY: "sk_test_isolated_fixture",
   PAYSTACK_WEBHOOK_SECRET: "whsec_isolated_fixture",
-  PAYMENTS_PUBLIC_ORIGIN: "https://rushboxadminserver.com",
+  PAYMENTS_PUBLIC_ORIGIN: "https://rushbox-production.up.railway.app",
   TERMII_MODE: "live",
   TERMII_API_KEY: "isolated-not-a-real-key",
   TERMII_BASE_URL: "https://api.ng.termii.com",

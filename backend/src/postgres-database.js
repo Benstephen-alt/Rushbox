@@ -40,7 +40,10 @@ export function postgresConfiguration(connectionString, env = process.env) {
             rejectUnauthorized: true,
             ...(env.PGSSLROOTCERT ? { ca: readFileSync(env.PGSSLROOTCERT, "utf8") } : {}),
           },
-    connectionTimeoutMillis: 5000,
+    // PGCONNECT_TIMEOUT (seconds, libpq convention) helps on slow networks, such as a
+    // one-off import from a home connection. Capped below the 30 s bridge timeout.
+    connectionTimeoutMillis:
+      Math.min(20, Math.max(1, Number(env.PGCONNECT_TIMEOUT) || 5)) * 1000,
     statement_timeout: 15000,
     query_timeout: 20000,
     application_name: "rushbox-backend",

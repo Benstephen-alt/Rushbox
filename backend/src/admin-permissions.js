@@ -143,6 +143,7 @@ export const roleTemplates = {
     name: "Delivery Admin",
     permissions: [
       ...fromGroups("Delivery"),
+      "finance.rider_earnings.view",
       "dashboard.view",
       "verification.applications.view",
       "verification.documents.view",
@@ -256,6 +257,12 @@ export const resourcePermissions = {
   "customer-activity": ["customers.view"],
 };
 export const actionPermissions = {
+  "finance-v2/pt-sync": ["finance.reconciliation.view"],
+  "finance-v2/pt-policy": ["administration.approvals.configure"],
+  "finance-v2/pt-account": ["administration.approvals.configure"],
+  "finance-v2/pt-funding": ["finance.cash.reconcile"],
+  "finance-v2/pt-settlement-confirm": ["finance.reconciliation.view"],
+  "finance-v2/pt-bulk": ["finance.settlements.manage"],
   "finance-v2/pricing": ids.filter((id) => id.startsWith("finance.config.")),
   "finance-v2/funding-refund": ["finance.refunds.initiate"],
   "finance-v2/paystack-transfer": ["finance.payouts.execute"],

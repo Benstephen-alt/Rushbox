@@ -254,7 +254,11 @@ export function importSqliteSnapshot(
       destination.call("exec", "COMMIT", [], true);
       return report;
     } catch (error) {
-      destination.call("exec", "ROLLBACK", [], true);
+      // Report the original failure even if the rollback itself fails (for example
+      // after a lost connection, where PostgreSQL discards the transaction anyway).
+      try {
+        destination.call("exec", "ROLLBACK", [], true);
+      } catch {}
       throw error;
     }
   } finally {

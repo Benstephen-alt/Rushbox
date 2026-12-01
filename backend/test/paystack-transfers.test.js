@@ -52,6 +52,16 @@ function setup(t, kind = "DRIVER_AVAILABLE") {
   let status = "pending";
   let submissions = 0;
   let timeout = false;
+  let providerFee = 0;
+  let initiation = null;
+  let verifyMissing = null;
+  const providerError = (httpStatus, message) =>
+    Object.assign(new Error("Paystack could not confirm this request."), {
+      status: 502,
+      providerHttpStatus: httpStatus,
+      providerMessage: message,
+      providerRejected: httpStatus >= 400 && httpStatus < 500 && ![408, 429].includes(httpStatus),
+    });
   finance.payments = {
     provider: {
       call: async (path, body) => {
@@ -66,9 +76,11 @@ function setup(t, kind = "DRIVER_AVAILABLE") {
         if (path === "/transfer") {
           submissions++;
           if (timeout) throw Error("timeout");
+          if (initiation) throw providerError(...initiation);
           return { transfer_code: "TRF_fixture", status };
         }
         if (path.startsWith("/transfer/verify/")) {
+          if (verifyMissing) throw providerError(...verifyMissing);
           const current = finance.get("withdrawals", row.id);
           return {
             id: 987,
@@ -79,6 +91,7 @@ function setup(t, kind = "DRIVER_AVAILABLE") {
             recipient: { recipient_code: "RCP_fixture" },
             status,
             transfer_code: "TRF_fixture",
+            fee_charged: providerFee,
           };
         }
         throw Error("Unexpected endpoint " + path);
@@ -98,6 +111,9 @@ function setup(t, kind = "DRIVER_AVAILABLE") {
     submissions: () => submissions,
     status: (value) => (status = value),
     timeout: () => (timeout = true),
+    fee: (value) => (providerFee = value),
+    refuse: (httpStatus, message) => (initiation = [httpStatus, message]),
+    verifyMissing: (value) => (verifyMissing = value),
   };
 }
 test("partner Paystack transfers reserve pending funds, settle only verified success and reconcile reversals once", async (t) => {
@@ -150,4 +166,70 @@ test("transfers require enablement and owner cannot approve own payout", async (
   );
   const disabled = new PaystackTransfers(f.finance, {}, { enabled: false });
   await assert.rejects(disabled.send("admin-2", f.row.id, "Not enabled"), /not enabled/);
+});
+test("verified provider fees post once and delayed contradictory outcomes require review without double refunds", async (t) => {
+  const f = setup(t);
+  f.fee(2500);
+  await f.transfers.send("admin-2", f.row.id, "Approved isolated transfer");
+  f.status("success");
+  await f.transfers.reconcile(f.row.id);
+  await f.transfers.reconcile(f.row.id);
+  assert.equal(f.ledger.balance("TRANSFER_EXPENSE"), 2500);
+  const balance = f.ledger.balance("DRIVER_AVAILABLE", "partner-1");
+  f.status("failed");
+  await assert.rejects(() => f.transfers.reconcile(f.row.id), /review/);
+  assert.equal(f.finance.get("withdrawals", f.row.id).reviewRequired, true);
+  assert.equal(f.ledger.balance("DRIVER_AVAILABLE", "partner-1"), balance);
+});
+test("a transfer Paystack refused is released only once Paystack confirms it does not exist", async (t) => {
+  const f = setup(t);
+  f.refuse(400, "You cannot initiate third party payouts at this time");
+  f.verifyMissing([500, ""]);
+  await assert.rejects(f.transfers.send("admin-2", f.row.id, "Refused fixture"));
+  let row = f.finance.get("withdrawals", f.row.id);
+  assert.equal(row.status, "PROCESSING");
+  assert.equal(row.providerStatus, "INITIATION_REJECTED");
+  assert.equal(row.providerMessage, "You cannot initiate third party payouts at this time");
+  // An uncertain verification keeps the funds reserved.
+  await assert.rejects(f.transfers.reconcile(f.row.id));
+  assert.equal(f.ledger.balance("WITHDRAWAL_RESERVED", f.row.id), 21000);
+  // Paystack confirms no transfer exists: funds return to the partner once.
+  f.verifyMissing([404, "Transfer not found"]);
+  await f.transfers.recover();
+  row = f.finance.get("withdrawals", f.row.id);
+  assert.equal(row.status, "FAILED");
+  assert.equal(row.providerStatus, "REJECTED");
+  assert.equal(f.ledger.balance("WITHDRAWAL_RESERVED", f.row.id), 0);
+  assert.equal(f.ledger.balance("DRIVER_AVAILABLE", "partner-1"), 100000);
+  await assert.rejects(f.transfers.reconcile(f.row.id));
+  assert.equal(f.ledger.balance("DRIVER_AVAILABLE", "partner-1"), 100000);
+  assert.equal(f.submissions(), 1);
+});
+test("uncertain initiation failures are never released, even if verification finds nothing", async (t) => {
+  for (const [httpStatus, timedOut] of [[500, false], [429, false], [0, true]]) {
+    const f = setup(t);
+    if (timedOut) f.timeout();
+    else f.refuse(httpStatus, "Server error");
+    f.verifyMissing([404, "Transfer not found"]);
+    await assert.rejects(f.transfers.send("admin-2", f.row.id, "Uncertain fixture"));
+    await f.transfers.recover();
+    const row = f.finance.get("withdrawals", f.row.id);
+    assert.equal(row.status, "PROCESSING");
+    assert.equal(row.providerStatus, "UNCONFIRMED");
+    assert.equal(f.ledger.balance("WITHDRAWAL_RESERVED", f.row.id), 21000);
+  }
+});
+test("a failed check after an accepted transfer is never treated as a refusal", async (t) => {
+  const f = setup(t);
+  f.verifyMissing([404, "Transfer not found"]);
+  await assert.rejects(f.transfers.send("admin-2", f.row.id, "Accepted then lagging"));
+  await f.transfers.recover();
+  const row = f.finance.get("withdrawals", f.row.id);
+  assert.equal(row.status, "PROCESSING");
+  assert.equal(row.providerStatus, "PENDING");
+  assert.equal(f.ledger.balance("WITHDRAWAL_RESERVED", f.row.id), 21000);
+  f.verifyMissing(null);
+  f.status("success");
+  await f.transfers.reconcile(f.row.id);
+  assert.equal(f.finance.get("withdrawals", f.row.id).status, "PAID");
 });

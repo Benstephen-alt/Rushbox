@@ -99,6 +99,7 @@ export function createAdminApi({
   financeBanks,
 }) {
   const security = new AdminSecurity(store, accounts, authentication, partnerEngine);
+  if (financialRuntime?.treasury) financialRuntime.treasury.security = security;
   security.rbac.context = {
     getState,
     store,
@@ -551,6 +552,20 @@ export function createAdminApi({
       if (request.method === "GET" && action === "finance-v2") {
         authorize("finance");
         return send(200, {
+          treasury: financialRuntime.treasury?.snapshot(),
+          notificationCandidates: accounts
+            .filter(
+              (account) =>
+                security.staff(account.id)?.active &&
+                security.rbac
+                  .effective(account.id)
+                  .permissions.some((permission) =>
+                    ["finance.reconciliation.view", "finance.revenue.view"].includes(
+                      permission,
+                    ),
+                  ),
+            )
+            .map((account) => ({ id: account.id, name: account.name })),
           paymentConfiguration: {
             provider: "Paystack",
             environment: payments.config.mode,
@@ -1425,20 +1440,55 @@ export function createAdminApi({
         result = await enqueueAuthorized("finance", async () => {
           const operation = action.slice("finance-v2/".length);
           if (operation === "paystack-transfer")
-            return financialRuntime.transfers.send(staff.userId, body.id, body.reason);
+            return (financialRuntime.treasury || financialRuntime.transfers).send(
+              staff.userId,
+              body.id,
+              body.reason,
+            );
           if (operation === "paystack-transfer-check")
             return financialRuntime.transfers.reconcile(body.id);
-          if (operation === "paystack-transfer-otp")
+          if (operation === "paystack-transfer-otp") {
+            const row = financialRuntime.get("withdrawals", body.id);
+            if (financialRuntime.treasury)
+              financialRuntime.treasury.requireAvailable(
+                financialRuntime.get("banks", row?.bankId),
+              );
             return financialRuntime.transfers.finalize(
               staff.userId,
               body.id,
               body.otp,
               body.reason,
             );
+          }
           if (operation === "activation-propose")
             return financialRuntime.proposeActivation(staff.userId, body);
           if (operation === "activation-approve")
             return financialRuntime.approveActivation(staff.userId, body);
+          if (operation.startsWith("pt-")) {
+            const treasury = financialRuntime.treasury;
+            if (operation === "pt-sync")
+              return treasury.serial(() => treasury.synchronize(body));
+            if (operation === "pt-policy") {
+              security.rbac.requireSuper(staff);
+              return treasury.configure(staff.userId, body);
+            }
+            if (operation === "pt-account") {
+              security.rbac.requireSuper(staff);
+              return treasury.saveAccount(staff.userId, body);
+            }
+            if (operation === "pt-funding")
+              return treasury.recordFunding(staff.userId, body);
+            if (operation === "pt-settlement-confirm")
+              return treasury.confirmSettlement(staff.userId, body);
+            if (operation === "pt-bulk") {
+              if (security.rbac.setting("approval-policy")?.enabled)
+                throw adminError(
+                  "Use individually authorized payouts when dual approval is enabled.",
+                  409,
+                );
+              return treasury.bulk(staff.userId, body);
+            }
+          }
           financialRuntime.requireActive();
           if (operation === "wallet-adjustment") {
             if (

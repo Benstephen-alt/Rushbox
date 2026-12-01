@@ -325,6 +325,7 @@ export class FinancialOperations {
   }
   reserveWithdrawal(ownerId, kind, input, bank) {
     this.requireRecoveryClearance(ownerId);
+    this.treasury?.requireAvailable(bank);
     const rules = this.pricing.require().config.withdrawal;
     if (
       !rules.enabled ||
@@ -411,7 +412,8 @@ export class FinancialOperations {
         this.requireRecoveryClearance(previous.ownerId);
       const allowed = {
         PENDING: ["APPROVED", "REJECTED"],
-        APPROVED: ["PROCESSING", "FAILED"],
+        APPROVED: ["PROCESSING", "FAILED", "REJECTED"],
+        AWAITING_FUNDS: ["APPROVED", "REJECTED"],
         PROCESSING: ["PAID", "FAILED"],
       };
       if (!allowed[previous.status]?.includes(status))

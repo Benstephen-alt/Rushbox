@@ -119,8 +119,9 @@ export class PaystackTransfers {
       );
       return this.finance.save("withdrawals", updated);
     });
+    let data;
     try {
-      const data = await this.finance.payments.provider.call("/transfer", {
+      data = await this.finance.payments.provider.call("/transfer", {
         source: "balance",
         amount: row.amountKobo,
         currency: "NGN",
@@ -128,27 +129,70 @@ export class PaystackTransfers {
         recipient: row.recipientCode,
         reason: "RushBox earnings settlement",
       });
-      this.finance.ledger.atomic(() => {
-        const current = this.finance.get("withdrawals", id);
-        this.finance.save("withdrawals", {
-          ...current,
-          transferCode: data.transfer_code,
-          providerStatus: data.status === "otp" ? "OTP_REQUIRED" : "PENDING",
-        });
-      });
-      if (data.status === "otp") return this.finance.get("withdrawals", id);
-      return await this.reconcile(id);
     } catch (error) {
+      // Only an explicit refusal of THIS initiation request is recorded as such.
+      // Timeouts and server errors stay UNCONFIRMED: the transfer may exist.
+      const rejected = error?.providerRejected === true;
       this.finance.ledger.atomic(() => {
         const current = this.finance.get("withdrawals", id);
         this.finance.save("withdrawals", {
           ...current,
-          providerStatus:
-            current.providerStatus === "OTP_REQUIRED" ? "OTP_REQUIRED" : "UNCONFIRMED",
+          providerStatus: rejected ? "INITIATION_REJECTED" : "UNCONFIRMED",
+          ...(rejected
+            ? {
+                providerMessage: error.providerMessage || null,
+                rejectedAt: this.finance.ledger.now(),
+              }
+            : {}),
         });
       });
       throw error;
     }
+    this.finance.ledger.atomic(() => {
+      const current = this.finance.get("withdrawals", id);
+      this.finance.save("withdrawals", {
+        ...current,
+        transferCode: data.transfer_code,
+        providerStatus: data.status === "otp" ? "OTP_REQUIRED" : "PENDING",
+      });
+    });
+    if (data.status === "otp") return this.finance.get("withdrawals", id);
+    return this.reconcile(id);
+  }
+  // Paystack refused to create the transfer AND now confirms that no transfer
+  // exists under our reference, so no money left the balance. Release the
+  // user's reserved funds and the provider hold. Anything less certain stays held.
+  releaseRejected(id, verifyError) {
+    return this.finance.ledger.atomic(() => {
+      const current = this.finance.get("withdrawals", id);
+      if (
+        current?.status !== "PROCESSING" ||
+        current.providerStatus !== "INITIATION_REJECTED" ||
+        !(
+          verifyError?.providerHttpStatus === 404 ||
+          (verifyError?.providerRejected === true &&
+            /not found/i.test(verifyError.providerMessage || ""))
+        )
+      )
+        return null;
+      const failed = this.finance.reviewWithdrawal("paystack-verifier", id, {
+        status: "FAILED",
+        reason:
+          "Paystack refused the transfer and confirmed no transfer exists for this reference",
+        evidenceReference: `paystack-initiation-rejected:${current.transferReference}`,
+      });
+      this.finance.treasury?.releaseHold(id);
+      this.finance.treasury?.alert(
+        "withdrawal-result:" + id + ":FAILED",
+        "Withdrawal failed",
+        [current.ownerId],
+      );
+      return this.finance.save("withdrawals", {
+        ...failed,
+        providerStatus: "REJECTED",
+        verifiedAt: this.finance.ledger.now(),
+      });
+    });
   }
   async finalize(actor, id, otp, reason) {
     this.requireEnabled();
@@ -179,9 +223,16 @@ export class PaystackTransfers {
     const row = this.finance.get("withdrawals", id);
     if (!row?.transferReference)
       throw financialError("No provider transfer is recorded", 409);
-    const data = await this.finance.payments.provider.call(
-      `/transfer/verify/${encodeURIComponent(row.transferReference)}`,
-    );
+    let data;
+    try {
+      data = await this.finance.payments.provider.call(
+        `/transfer/verify/${encodeURIComponent(row.transferReference)}`,
+      );
+    } catch (error) {
+      const released = this.releaseRejected(id, error);
+      if (released) return released;
+      throw error;
+    }
     const recipient =
       typeof data.recipient === "object"
         ? data.recipient?.recipient_code
@@ -197,6 +248,15 @@ export class PaystackTransfers {
         "Transfer verification mismatch. Funds remain reserved for review.",
         409,
       );
+    const latest = this.finance.get("withdrawals", id);
+    if (
+      (data.status === "success" &&
+        ["FAILED", "REJECTED", "REVERSED"].includes(latest.status)) ||
+      (data.status === "failed" && latest.status === "PAID")
+    ) {
+      this.finance.save("withdrawals", { ...latest, reviewRequired: true });
+      throw financialError("Conflicting transfer status requires financial review", 409);
+    }
     return this.finance.ledger.atomic(() => {
       let current = this.finance.get("withdrawals", id);
       if (data.status === "success" && current.status === "PROCESSING")
@@ -214,6 +274,8 @@ export class PaystackTransfers {
           reason: "Transfer failure independently verified through Paystack API",
           evidenceReference: `paystack-transfer-${data.id}`,
         });
+      if (data.status === "reversed" && current.status === "FAILED")
+        current = { ...current, status: "REVERSED" };
       else if (data.status === "reversed" && current.status === "PAID") {
         this.finance.ledger.post(
           `withdraw-reversed:${id}`,
@@ -239,9 +301,34 @@ export class PaystackTransfers {
           "Contradictory transfer status requires financial review",
           409,
         );
+      if (terminalWithdrawal(current.status)) {
+        this.finance.treasury?.releaseHold(id);
+        if (
+          data.status === "success" &&
+          Number.isSafeInteger(data.fee_charged) &&
+          data.fee_charged > 0
+        )
+          this.finance.ledger.post(
+            "transfer-provider-fee:" + id,
+            [
+              { kind: "TRANSFER_EXPENSE", debitKobo: data.fee_charged },
+              { kind: "BANK_CLEARING", creditKobo: data.fee_charged },
+            ],
+            { transferReference: current.transferReference },
+          );
+        this.finance.treasury?.alert(
+          "withdrawal-result:" + id + ":" + current.status,
+          "Withdrawal " + current.status.toLowerCase(),
+          [current.ownerId],
+        );
+      }
       return this.finance.save("withdrawals", {
         ...current,
-        providerStatus: data.status.toUpperCase(),
+        providerStatus:
+          terminalWithdrawal(current.status) &&
+          !["success", "failed", "reversed"].includes(data.status)
+            ? current.providerStatus
+            : data.status.toUpperCase(),
         verifiedAt: this.finance.ledger.now(),
         transferCode: data.transfer_code || current.transferCode,
       });
@@ -268,4 +355,8 @@ export class PaystackTransfers {
         await this.reconcile(row.id);
       } catch {}
   }
+}
+
+function terminalWithdrawal(status) {
+  return ["PAID", "FAILED", "REJECTED", "REVERSED"].includes(status);
 }

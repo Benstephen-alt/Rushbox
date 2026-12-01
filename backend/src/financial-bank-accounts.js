@@ -39,8 +39,11 @@ export class FinancialBankAccounts {
   }
   async save(user, body, sessionValid = () => true) {
     this.finance.requireActive();
-    this.finance.member(user);
+    const member = this.finance.member(user, body.restaurantId ?? null);
+    const ownerId = member.restaurantId || user.id;
     this.finance.reauthenticate(user, body.password);
+    if (this.finance.treasury && body.ownershipConfirmed !== true)
+      throw financialError("Confirm ownership or authorized use of this bank account");
     if (!/^\d{10}$/.test(body.accountNumber || ""))
       throw financialError("Enter a 10-digit Nigerian account number");
     const banks = await this.banks();
@@ -69,12 +72,14 @@ export class FinancialBankAccounts {
     const verified = normalize(data.account_name) === normalize(user.name);
     return this.finance.ledger.atomic(() => {
       if (!sessionValid()) throw financialError("Session expired", 401);
-      this.finance.member(user);
+      const current = this.finance.member(user, body.restaurantId ?? null);
+      if ((current.restaurantId || user.id) !== ownerId)
+        throw financialError("Settlement account access changed", 403);
       const row = {
         id: randomUUID(),
-        ownerId: user.id,
+        ownerId,
         status: verified ? "VERIFIED" : "IDENTITY_REVIEW",
-        version: this.list(user.id).length + 1,
+        version: this.list(ownerId).length + 1,
         encrypted: this.finance.partners.seal({
           bankName: bank.name,
           bankCode: bank.code,
@@ -95,6 +100,7 @@ export class FinancialBankAccounts {
         },
         "Partner reauthenticated and resolved bank account with provider",
       );
+      this.supersede(ownerId, row.id);
       this.finance.save("banks", row);
       return this.visible(row);
     });
@@ -103,6 +109,17 @@ export class FinancialBankAccounts {
     if (this.finance.ledger.environment === "mock")
       return this.saveRestaurant(actor, body);
     return this.resolveRestaurant(actor, body);
+  }
+  supersede(ownerId, replacementId) {
+    for (const previous of this.finance.list("banks", ownerId)) {
+      if (previous.id !== replacementId && previous.status !== "SUPERSEDED")
+        this.finance.save("banks", {
+          ...previous,
+          status: "SUPERSEDED",
+          replacedBy: replacementId,
+          updatedAt: this.finance.ledger.now(),
+        });
+    }
   }
   async resolveRestaurant(actor, body) {
     if (!/^\d{10}$/.test(body.accountNumber || ""))
@@ -161,6 +178,7 @@ export class FinancialBankAccounts {
         this.visible(row),
         body.reason,
       );
+      this.supersede(body.ownerId, row.id);
       this.finance.save("banks", row);
       return this.visible(row);
     });
