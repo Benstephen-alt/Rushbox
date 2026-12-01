@@ -666,6 +666,11 @@ export class PaymentEngine {
       current.providerTransaction = String(data.id);
       current.providerReference = String(data.flw_ref || data.id);
       current.providerFeeKobo = data.providerFeeKobo ?? null;
+      // The customer paid Paystack's fee on top, so it is not a RushBox expense.
+      if (data.customerPaidFeeKobo > 0) {
+        current.feeBearer = "customer";
+        current.customerPaidFeeKobo = data.customerPaidFeeKobo;
+      }
       current.paidAt = stamp();
       current.status = "PAID";
       this.finance?.onPaid(current);

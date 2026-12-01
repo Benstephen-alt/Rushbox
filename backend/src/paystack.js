@@ -140,12 +140,30 @@ export class PaystackProvider {
       data.domain !== this.config.mode
     )
       throw fail("Paystack returned an invalid amount or payment environment");
+    // When Paystack passes its charges to the customer, `amount` is the total
+    // charged and `requested_amount` is what we asked for. Credit only the
+    // requested amount, and accept the extra only when it is covered by
+    // Paystack's own reported fee. Any other difference stays held for review.
+    let amountMinor = data.amount;
+    let customerPaidFeeKobo = 0;
+    if (
+      Number.isSafeInteger(data.requested_amount) &&
+      data.requested_amount > 0 &&
+      data.requested_amount < data.amount &&
+      Number.isSafeInteger(data.fees) &&
+      data.amount - data.requested_amount <= data.fees
+    ) {
+      amountMinor = data.requested_amount;
+      customerPaidFeeKobo = data.amount - data.requested_amount;
+    }
     // Normalize provider fields at the boundary; the existing audited ledger engine stays unchanged.
     return {
       id: data.id,
       tx_ref: data.reference,
-      amountMinor: data.amount,
-      amount: data.amount / 100,
+      amountMinor,
+      chargedMinor: data.amount,
+      customerPaidFeeKobo,
+      amount: amountMinor / 100,
       currency: data.currency,
       status:
         data.status === "success"

@@ -227,3 +227,89 @@ test("Paystack config rejects wrong keys, live activation without opt-in, and un
   ])
     assert.throws(() => paymentConfig({ ...env, PAYMENTS_PUBLIC_ORIGIN: config.origin }));
 });
+test("customer-paid Paystack fees credit only the requested amount; unexplained differences stay held", async () => {
+  // Paystack passing charges to the customer: ₦1,000 requested, ₦1,015.23 charged.
+  const charged = await provider({
+    ...result,
+    amount: 101523,
+    requested_amount: 100000,
+    fees: 1523,
+  }).verify({ ...receipt, amountMinor: 100000 });
+  assert.equal(charged.amountMinor, 100000);
+  assert.equal(charged.amount, 1000);
+  assert.equal(charged.chargedMinor, 101523);
+  assert.equal(charged.customerPaidFeeKobo, 1523);
+  // Extra charged beyond Paystack's own fee is not explained: keep the total,
+  // so the payment engine's exact-amount check holds it for review.
+  for (const override of [
+    { amount: 105000, requested_amount: 100000, fees: 1523 },
+    { amount: 101523, requested_amount: 100000 },
+    { amount: 101523, requested_amount: "100000", fees: 1523 },
+    { amount: 100000, requested_amount: 101523, fees: 1523 },
+  ]) {
+    const held = await provider({ ...result, ...override }).verify(receipt);
+    assert.equal(held.amountMinor, override.amount);
+    assert.equal(held.customerPaidFeeKobo, 0);
+  }
+  // Business-paid fees: amount equals the requested amount.
+  const plain = await provider({ ...result, requested_amount: 12345, fees: 200 }).verify(
+    receipt,
+  );
+  assert.equal(plain.amountMinor, 12345);
+  assert.equal(plain.customerPaidFeeKobo, 0);
+});
+test("a customer-fee funding held for review is credited once at the requested amount on re-check", async (t) => {
+  const store = new RideStore(":memory:");
+  t.after(() => store.close());
+  const customer = {
+    role: "customer",
+    id: "c1",
+    email: receipt.email,
+    name: "QA",
+    phone: "08010000001",
+  };
+  let payment;
+  let explained = false;
+  let engine;
+  const stored = () => engine.get(payment.id);
+  const fetcher = async () => ({
+    ok: true,
+    json: async () => ({
+      status: true,
+      data: {
+        ...result,
+        id: 9002,
+        reference: payment.reference,
+        channel: "card",
+        // First answer: an unexplained extra (no fee reported) is held.
+        amount: 101523,
+        requested_amount: 100000,
+        ...(explained ? { fees: 1523 } : {}),
+        metadata: {
+          rushbox_customer: "c1",
+          rushbox_payment: payment.id,
+          rushbox_purpose: stored().fundingKind || stored().purpose,
+          checkout_session: stored().checkoutSessionId || null,
+        },
+      },
+    }),
+  });
+  engine = new PaymentEngine(store, {
+    config: { ...config, feeBearer: "customer" },
+    provider: new PaystackProvider(config, fetcher),
+  });
+  engine.provider.initiate = async () => "https://checkout.paystack.com/fixture";
+  payment = await engine.initiate(customer, {
+    purpose: "funding",
+    requestId: "paystack-fee-0001",
+    amount: 1000,
+  });
+  assert.equal((await engine.verify(customer, payment.id)).status, "REVIEW_REQUIRED");
+  assert.equal(engine.wallet(customer).balance, 0);
+  explained = true;
+  assert.equal((await engine.verify(customer, payment.id)).status, "PAID");
+  await engine.verify(customer, payment.id);
+  assert.equal(engine.wallet(customer).balance, 1000);
+  assert.equal(store.read().ledger.length, 1);
+  assert.equal(engine.get(payment.id).customerPaidFeeKobo, 1523);
+});
