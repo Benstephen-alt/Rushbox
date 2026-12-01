@@ -1,9 +1,20 @@
+import { PostgresDatabase, testPostgresOptions } from "./postgres-database.js";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { packageDefaults } from "./package-rules.js";
 
 export class RideStore {
   constructor(filename) {
+    const testing = process.env.RUSHBOX_TEST_POSTGRES_URL;
+    const connection =
+      testing || (filename !== ":memory:" ? process.env.DATABASE_URL : null);
+    if (connection) {
+      this.database = new PostgresDatabase(
+        connection,
+        testing ? testPostgresOptions() : {},
+      );
+      return;
+    }
     this.database = new DatabaseSync(filename);
     this.database.exec(
       "PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;",
@@ -70,6 +81,19 @@ export class RideStore {
     );
   }
 
+  document(id) {
+    const row = this.database
+      .prepare("SELECT document FROM rushbox_documents WHERE id=?")
+      .get(id);
+    return row ? JSON.parse(row.document) : undefined;
+  }
+  saveDocument(id, value) {
+    this.database
+      .prepare(
+        "INSERT INTO rushbox_documents (id,document) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET document=excluded.document",
+      )
+      .run(id, JSON.stringify(value));
+  }
   read() {
     const documents = (table) =>
       this.database

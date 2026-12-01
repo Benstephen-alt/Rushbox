@@ -216,7 +216,7 @@ test("idempotency and concurrent requests cannot double-book a driver or custome
       store.transaction((state) => {
         state.rides[1].driverId = "d1";
       }),
-    /UNIQUE/,
+    /unique/i,
   );
 });
 

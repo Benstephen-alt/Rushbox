@@ -3,13 +3,17 @@
 Deploy only this directory. No admin, Flutter or legacy frontend build is required.
 The existing production database has NOT been reset, copied into the image or modified by packaging/tests.
 
+## PostgreSQL deployment
+
+DATABASE_URL now selects PostgreSQL. Use the migration guide in `docs/postgresql/MIGRATION.md` in the repository before enabling it. PostgreSQL stores account/state documents and blobs in the database; no persistent application disk is required for those records. Preserve the original encryption key using a secret file or RUSHBOX_ENCRYPTION_KEY_BASE64. Use one backend replica and a direct session connection; run migrations/import during a maintenance stop, not an overlapping deployment. See also the packaged POSTGRESQL.md.
+
 ## Audit and architecture
 
-Production imports: exceljs (admin spreadsheet exports), livekit-server-sdk (call tokens/rooms), socket.io (authenticated realtime APIs). Versions are pinned from the existing root lockfile. socket.io-client is test-only. Node built-ins supply HTTP/TLS, crypto, filesystem, fetch and SQLite. React, browser Maps, Leaflet, LiveKit client, Lucide and esbuild are not backend dependencies.
+Production imports: pg (PostgreSQL prepared statements), exceljs (admin spreadsheet exports), livekit-server-sdk (call tokens/rooms), socket.io (authenticated realtime APIs). Versions are pinned from the existing root lockfile. socket.io-client is test-only. Node built-ins supply HTTP/TLS, crypto, filesystem, fetch and SQLite. React, browser Maps, Leaflet, LiveKit client, Lucide and esbuild are not backend dependencies.
 
-src/ contains all business logic. migrations/ contains all 12 additive SQLite migrations. scripts/ contains the independent launcher, checks, migrations and tests. Tests carry their menu fixture and mock-OTP helper locally. Four legacy web/proxy UI suites remain repository-level checks and are excluded from the independent npm test command; run the root suite to include them.
+src/ contains all business logic. migrations/ contains all 13 additive SQLite migrations and a checked PostgreSQL baseline. scripts/ contains the independent launcher, checks, migrations and tests. Tests carry their menu fixture and mock-OTP helper locally. Four legacy web/proxy UI suites remain repository-level checks and are excluded from the independent npm test command; run the root suite to include them.
 
-The API-only launcher disables legacy static web assets, vendor browser libraries and APK downloads. Existing root start/HTTPS scripts still support the legacy frontend. No production runtime reads sibling admin/, frontend/, mobile/, docs/ or root node_modules. Root local development still defaults to its existing data directory; the independent launcher defaults to backend/data only outside production. Production requires an explicit persistent data path and the existing encryption key.
+The API-only launcher disables legacy static web assets, vendor browser libraries and APK downloads. Existing root start/HTTPS scripts still support the legacy frontend. No production runtime reads sibling admin/, frontend/, mobile/, docs/ or root node_modules. Root local development still defaults to its existing data directory; the independent launcher defaults to backend/data only outside production. SQLite production requires an explicit persistent data path; PostgreSQL requires DATABASE_URL plus imported runtime documents. Both require the existing encryption key.
 
 ## Commands (working directory: backend)
 
@@ -26,7 +30,7 @@ All entry points require Node >=22.13; Docker uses Node 22. Startup also applies
 
 ## Persistent data and existing records
 
-This application currently uses SQLite, not Postgres. Do not set DATABASE_URL and expect existing code to switch databases. Use exactly one replica with a local persistent volume; autoscaling and multiple independent disks would split wallet/dispatch state. A SQLite lock database on that SAME shared volume rejects another backend process, preventing duplicate workers. The lock releases automatically on process exit. Recovery loops cannot overlap themselves and existing transactional payment/idempotency checks remain intact.
+The following persistent-volume instructions apply to legacy SQLite mode (DATABASE_URL absent). PostgreSQL is now supported through DATABASE_URL; follow POSTGRESQL.md for migration and database-backed account/state persistence. Use exactly one replica with a local persistent volume; autoscaling and multiple independent disks would split wallet/dispatch state. A SQLite lock database on that SAME shared volume rejects another backend process, preventing duplicate workers. The lock releases automatically on process exit. Recovery loops cannot overlap themselves and existing transactional payment/idempotency checks remain intact.
 
 Stop the source backend for the final migration. Take a consistent SQLite backup using node:sqlite backup (or checkpoint and copy after a clean stop). Restore the complete current data directory including rides.sqlite, state.json, accounts.json and any existing supporting files. Do not copy only rides.sqlite while a live WAL is unwritten. Preserve all uploads: restaurant/customer photos, documents, package images, chat/evidence and bank data are currently stored in SQLite records/blobs. Keep the existing encrypted data and SAME partner-encryption.key together in your secure migration process, but store the key separately from the data folder on the destination. Never regenerate this key for existing data. Losing it makes bank/document/MFA secrets unreadable.
 
@@ -39,7 +43,7 @@ Production deliberately refuses to seed demo accounts or initialize a missing st
 backend/.env.example lists every environment name referenced by backend source, without credentials. Set values in the hosting secret manager. Blank optional variables may be omitted. Required production setup:
 
 - NODE_ENV=production; HOST=0.0.0.0; use provider PORT.
-- RUSHBOX_DATA_DIRECTORY and RUSHBOX_ENCRYPTION_KEY_FILE as above.
+- SQLite: persistent RUSHBOX_DATA_DIRECTORY and RUSHBOX_ENCRYPTION_KEY_FILE as above. PostgreSQL: DATABASE_URL, DATABASE_SCHEMA=public, verified TLS, and either the unchanged key file or RUSHBOX_ENCRYPTION_KEY_BASE64; see POSTGRESQL.md.
 - RUSHBOX_TRUST_PROXY=platform for managed HTTPS ingress. This explicitly trusts the platform's forwarded protocol/client headers from its gateway. Allow access only through that trusted ingress, which must sanitize forwarded headers. Do not use platform mode on an unproxied internet-accessible server. For a same-host private nginx proxy use loopback and HOST=127.0.0.1; for direct TLS provide TLS_CERT_FILE and TLS_KEY_FILE.
 - ADMIN_ORIGIN: exact HTTPS URL of your separately deployed admin (no trailing slash). ADMIN_SOCKET_URL=https://rushboxadminserver.com. RUSHBOX_CORS_ORIGINS: optional comma-separated additional exact origins, never wildcard.
 - PAYMENTS_PUBLIC_ORIGIN=https://rushboxadminserver.com; PAYMENT_PROVIDER=paystack; PAYSTACK_PAYMENT_METHODS=card,bank,banktransfer,ussd; PAYSTACK_FEE_BEARER=customer.

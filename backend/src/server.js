@@ -1,3 +1,4 @@
+import { RuntimeDocuments } from "./runtime-documents.js";
 import { AccountCredentials } from "./account-credentials.js";
 import { PasswordRecovery } from "./password-recovery.js";
 import { acquireProcessLock, allowedOrigin, applyCors, serialJob } from "./deployment.js";
@@ -23,7 +24,7 @@ import { createOrderCommunications } from "./order-communications.js";
 import { deliveryRecommendations } from "./delivery-matching.js";
 import { searchPlaces, coordinates } from "./ride-providers.js";
 import { PartnerEngine } from "./partners.js";
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 import { publicError } from "./http-errors.js";
 import { clientInfo, trustProxyMode } from "./client-address.js";
 import { PackageEngine } from "./package-engine.js";
@@ -67,7 +68,11 @@ if (
   process.argv.includes("--lan")
 )
   throw new Error("Behind a reverse proxy, do not use --lan; listen on 127.0.0.1 only.");
-if (process.env.NODE_ENV === "production" && !process.env.RUSHBOX_DATA_DIRECTORY)
+if (
+  process.env.NODE_ENV === "production" &&
+  !process.env.RUSHBOX_DATA_DIRECTORY &&
+  !process.env.DATABASE_URL
+)
   throw new Error("Set persistent RUSHBOX_DATA_DIRECTORY in production");
 const dataDirectory = process.env.RUSHBOX_DATA_DIRECTORY
   ? pathToFileURL(resolve(process.env.RUSHBOX_DATA_DIRECTORY) + sep)
@@ -76,9 +81,7 @@ const apiOnly = process.env.RUSHBOX_API_ONLY === "true";
 const frontendDirectory = new URL("../../frontend/", import.meta.url);
 const stateFile = new URL("state.json", dataDirectory);
 async function persistDeliveryState(next) {
-  const temporary = new URL("state.next.json", dataDirectory);
-  await writeFile(temporary, JSON.stringify(next, null, 2));
-  await rename(temporary, stateFile);
+  await runtimeDocuments.write("state", next);
 }
 await mkdir(dataDirectory, { recursive: true });
 if (
@@ -86,18 +89,22 @@ if (
   process.env.RUSHBOX_SINGLE_INSTANCE === "true"
 )
   acquireProcessLock(fileURLToPath(dataDirectory));
+const rideStore = new RideStore(fileURLToPath(new URL("rides.sqlite", dataDirectory)));
+const runtimeDocuments = new RuntimeDocuments(rideStore, dataDirectory);
 let state;
 try {
-  state = JSON.parse(await readFile(stateFile, "utf8"));
+  state = await runtimeDocuments.read("state");
 } catch (error) {
   if (error.code !== "ENOENT") {
     throw error;
   }
-  if (process.env.NODE_ENV === "production")
+  if (process.env.NODE_ENV === "production" || runtimeDocuments.postgres)
     throw new Error(
-      "Restore the existing state.json into persistent storage before production startup",
+      "Restore existing state data before production startup (PostgreSQL: run import:postgres; SQLite: restore state.json)",
     );
   state = initialState();
+  if (runtimeDocuments.postgres)
+    await runtimeDocuments.write("state", state, { create: true });
 }
 let queue = Promise.resolve();
 function enqueue(operation) {
@@ -105,7 +112,7 @@ function enqueue(operation) {
   queue = pending.catch(() => {});
   return pending;
 }
-const rideStore = new RideStore(fileURLToPath(new URL("rides.sqlite", dataDirectory)));
+
 const financialLedger = new FinancialLedger(rideStore, {
   environment: process.env.PAYMENTS_MODE,
 });
@@ -268,12 +275,12 @@ const partnerBusy = (id) => {
 const accountFile = new URL("accounts.json", dataDirectory);
 let accounts;
 try {
-  accounts = JSON.parse(await readFile(accountFile, "utf8"));
+  accounts = await runtimeDocuments.read("accounts");
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
-  if (process.env.NODE_ENV === "production")
+  if (process.env.NODE_ENV === "production" || runtimeDocuments.postgres)
     throw new Error(
-      "Restore existing accounts.json before production startup; demo accounts are forbidden",
+      "Restore existing accounts before production startup (PostgreSQL: run import:postgres; SQLite: restore accounts.json); demo accounts are forbidden",
     );
   // Never seed a password that is written in source: either use a private
   // configured value or generate one and show it once on this console.
@@ -282,10 +289,7 @@ try {
     throw new Error("RUSHBOX_DEMO_PASSWORD must be at least 12 characters");
   const demoPassword = configured || randomBytes(12).toString("base64url");
   accounts = createDemoAccounts(demoPassword);
-  await writeFile(accountFile, JSON.stringify(accounts, null, 2), {
-    flag: "wx",
-    mode: 0o600,
-  });
+  await runtimeDocuments.write("accounts", accounts, { create: true });
   if (!configured)
     console.log(
       `Created demo accounts (customer 08010000001, admin 08010000002, partner 08010000003) with a generated password: ${demoPassword}\nIt is not stored in plain text; change it with npm run reset-password -- <phone>.`,
@@ -299,9 +303,13 @@ accountCredentials.hydrate(accounts);
 const partnerKeyFile = process.env.RUSHBOX_ENCRYPTION_KEY_FILE
   ? pathToFileURL(resolve(process.env.RUSHBOX_ENCRYPTION_KEY_FILE))
   : new URL("partner-encryption.key", dataDirectory);
-if (process.env.NODE_ENV === "production" && !process.env.RUSHBOX_ENCRYPTION_KEY_FILE)
+if (
+  process.env.NODE_ENV === "production" &&
+  !process.env.RUSHBOX_ENCRYPTION_KEY_FILE &&
+  !process.env.RUSHBOX_ENCRYPTION_KEY_BASE64
+)
   throw new Error(
-    "Set RUSHBOX_ENCRYPTION_KEY_FILE to a path outside the data folder in production.",
+    "Set RUSHBOX_ENCRYPTION_KEY_FILE outside the data folder, or RUSHBOX_ENCRYPTION_KEY_BASE64 with the SAME existing key, in production.",
   );
 // Journey presentation exposes only a display name, and only after acceptance.
 const customerDisplayProfile = (id) => {
@@ -320,7 +328,13 @@ rideEngine.customerProfile = customerDisplayProfile;
 packageEngine.customerProfile = customerDisplayProfile;
 let partnerKey;
 try {
-  partnerKey = await readFile(partnerKeyFile);
+  if (process.env.RUSHBOX_ENCRYPTION_KEY_BASE64) {
+    partnerKey = Buffer.from(process.env.RUSHBOX_ENCRYPTION_KEY_BASE64, "base64");
+    if (partnerKey.length !== 32)
+      throw new Error(
+        "RUSHBOX_ENCRYPTION_KEY_BASE64 must encode the existing 32-byte key",
+      );
+  } else partnerKey = await readFile(partnerKeyFile);
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
   if (
@@ -349,6 +363,19 @@ try {
     );
   partnerKey = randomBytes(32);
   await writeFile(partnerKeyFile, partnerKey, { flag: "wx", mode: 0o600 });
+}
+if (runtimeDocuments.postgres) {
+  const imported = rideStore.database
+    .prepare("SELECT report FROM rushbox_data_imports WHERE id=?")
+    .get("sqlite-source");
+  if (
+    imported &&
+    JSON.parse(imported.report).encryptionKeySha256 !==
+      createHash("sha256").update(partnerKey).digest("hex")
+  )
+    throw new Error(
+      "Configured encryption key does not match the imported data; restore the original key before startup",
+    );
 }
 const partnerEngine = new PartnerEngine(rideStore, accounts, () => state, partnerKey);
 const finance = new FinancialRuntime(financialLedger, financialPricing, {
@@ -528,9 +555,7 @@ const authentication = createAuthentication(
   accounts,
   Date.now,
   async (updatedAccounts) => {
-    const temporaryFile = new URL("accounts.next.json", dataDirectory);
-    await writeFile(temporaryFile, JSON.stringify(updatedAccounts, null, 2));
-    await rename(temporaryFile, accountFile);
+    await runtimeDocuments.write("accounts", updatedAccounts);
   },
   (user, mode) => {
     const status = rideStore.database
@@ -819,7 +844,10 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
   };
   try {
     if (request.method === "GET" && request.url?.split("?")[0] === "/healthz") {
-      const ready = rideStore.database.prepare("SELECT 1 AS ready").get().ready === 1;
+      let ready = false;
+      try {
+        ready = rideStore.database.prepare("SELECT 1 AS ready").get().ready === 1;
+      } catch {}
       return sendJson(ready ? 200 : 503, { status: ready ? "ok" : "unavailable" });
     }
     // In production every client request must have arrived over HTTPS. This

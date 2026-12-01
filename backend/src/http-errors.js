@@ -15,6 +15,24 @@ export function isInternalError(error) {
 }
 
 export function publicError(error, context = "Request") {
+  if (typeof error?.code === "string" && /^[0-9A-Z]{5}$/.test(error.code)) {
+    const conflict = ["23505", "23503", "23514", "P0001"].includes(error.code);
+    const safe = [
+      "Insufficient cleared balance",
+      "Journal must balance",
+      "Posted journals are immutable",
+      "Partner already has an active package assignment",
+      "Partner already has an active taxi assignment",
+    ];
+    return {
+      status: conflict ? 409 : 503,
+      message: safe.includes(error.message)
+        ? error.message
+        : conflict
+          ? "This change conflicts with existing records. Refresh and try again."
+          : "The database is temporarily unavailable. Please try again later.",
+    };
+  }
   if (error instanceof SyntaxError && !error.status)
     return { status: 400, message: "The request body is not valid JSON." };
   if (isInternalError(error)) {

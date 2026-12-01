@@ -1,6 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { resolve } from "node:path";
 export function acquireProcessLock(directory) {
+  // The PostgreSQL adapter holds a database-scoped session advisory lock.
+  if (process.env.DATABASE_URL) return { close() {} };
   const db = new DatabaseSync(resolve(directory, "backend-process-lock.sqlite"));
   try {
     db.exec("PRAGMA busy_timeout=0; PRAGMA journal_mode=DELETE;");

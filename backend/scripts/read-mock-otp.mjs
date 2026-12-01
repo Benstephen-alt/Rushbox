@@ -1,3 +1,4 @@
+import { PostgresDatabase } from "../src/postgres-database.js";
 // Local developer access only. This command is deliberately not an HTTP route.
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
@@ -10,7 +11,9 @@ if (
 )
   throw new Error("Mock OTP inspection is disabled in this environment");
 const directory = resolve(process.env.RUSHBOX_DATA_DIRECTORY || "data");
-const db = new DatabaseSync(join(directory, "rides.sqlite"), { readOnly: true });
+const db = process.env.DATABASE_URL
+  ? new PostgresDatabase(process.env.DATABASE_URL)
+  : new DatabaseSync(join(directory, "rides.sqlite"), { readOnly: true });
 const phone = process.argv[2];
 if (!/^\+234[789]\d{9}$/.test(phone || ""))
   throw new Error("Usage: node scripts/read-mock-otp.mjs +2348012345678");
@@ -31,7 +34,12 @@ if (!challenge?.mockReceipt) throw new Error("No current mock challenge for this
 const sealed = challenge.mockReceipt;
 const decipher = createDecipheriv(
   "aes-256-gcm",
-  readFileSync(join(directory, "partner-encryption.key")),
+  process.env.RUSHBOX_ENCRYPTION_KEY_BASE64
+    ? Buffer.from(process.env.RUSHBOX_ENCRYPTION_KEY_BASE64, "base64")
+    : readFileSync(
+        process.env.RUSHBOX_ENCRYPTION_KEY_FILE ||
+          join(directory, "partner-encryption.key"),
+      ),
   Buffer.from(sealed.iv, "base64"),
 );
 decipher.setAuthTag(Buffer.from(sealed.tag, "base64"));

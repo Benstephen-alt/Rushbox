@@ -13,11 +13,13 @@
     "migrate": "node scripts/migrate.mjs",
     "test": "node scripts/test.mjs",
     "test:all": "node --test --test-concurrency=1 test/*.test.js",
-    "reset-password": "node scripts/reset-password.mjs"
+    "reset-password": "node scripts/reset-password.mjs",
+    "import:postgres": "node scripts/import-postgres.mjs"
   },
   "dependencies": {
     "exceljs": "4.4.0",
     "livekit-server-sdk": "2.19.1",
+    "pg": "8.23.1",
     "socket.io": "4.8.4"
   },
   "devDependencies": {

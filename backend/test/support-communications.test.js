@@ -51,7 +51,9 @@ function fixture() {
     admin,
     assign: () =>
       store.database
-        .prepare("INSERT OR REPLACE INTO admin_records VALUES ('support-metadata', ?, ?)")
+        .prepare(
+          "INSERT INTO admin_records VALUES ('support-metadata', ?, ?) ON CONFLICT(collection,id) DO UPDATE SET document=excluded.document",
+        )
         .run(ticket.id, JSON.stringify({ id: ticket.id, assignee: "admin-1" })),
   };
 }

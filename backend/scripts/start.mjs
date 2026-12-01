@@ -9,7 +9,11 @@ process.env.HOST ||=
   process.env.NODE_ENV === "production" && process.env.RUSHBOX_TRUST_PROXY !== "loopback"
     ? "0.0.0.0"
     : "127.0.0.1";
-if (process.env.NODE_ENV === "production" && !process.env.RUSHBOX_DATA_DIRECTORY)
+if (
+  process.env.NODE_ENV === "production" &&
+  !process.env.RUSHBOX_DATA_DIRECTORY &&
+  !process.env.DATABASE_URL
+)
   throw new Error("Set persistent RUSHBOX_DATA_DIRECTORY before production startup");
 process.env.RUSHBOX_DATA_DIRECTORY ||= fileURLToPath(
   new URL("../data/", import.meta.url),
