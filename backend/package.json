@@ -1,0 +1,29 @@
+{
+  "name": "rushbox-backend",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "dev": "node --watch scripts/start.mjs",
+    "build": "node scripts/check.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "test": "node scripts/test.mjs",
+    "test:all": "node --test --test-concurrency=1 test/*.test.js",
+    "reset-password": "node scripts/reset-password.mjs"
+  },
+  "dependencies": {
+    "exceljs": "4.4.0",
+    "livekit-server-sdk": "2.19.1",
+    "socket.io": "4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "4.8.4"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}

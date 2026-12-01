@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS admin_staff (user_id TEXT PRIMARY KEY, document TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS admin_sessions (token_hash TEXT PRIMARY KEY, document TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS admin_audit (id TEXT PRIMARY KEY, document TEXT NOT NULL);
+CREATE TRIGGER IF NOT EXISTS admin_audit_no_update BEFORE UPDATE ON admin_audit BEGIN SELECT RAISE(ABORT, 'Admin audit is immutable'); END;
+CREATE TRIGGER IF NOT EXISTS admin_audit_no_delete BEFORE DELETE ON admin_audit BEGIN SELECT RAISE(ABORT, 'Admin audit is immutable'); END;
+CREATE TABLE IF NOT EXISTS admin_records (collection TEXT NOT NULL, id TEXT NOT NULL, document TEXT NOT NULL, PRIMARY KEY(collection, id));
+CREATE TABLE IF NOT EXISTS admin_assets (id TEXT PRIMARY KEY, scope TEXT NOT NULL, owner_id TEXT NOT NULL, mime TEXT NOT NULL, content BLOB NOT NULL, document TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS support_messages (id TEXT PRIMARY KEY, ticket_id TEXT NOT NULL, sender_id TEXT NOT NULL, request_id TEXT NOT NULL, document TEXT NOT NULL, UNIQUE(sender_id, request_id));
+CREATE TRIGGER IF NOT EXISTS support_messages_no_update BEFORE UPDATE ON support_messages BEGIN SELECT RAISE(ABORT, 'Support messages are immutable'); END;
+CREATE TRIGGER IF NOT EXISTS support_messages_no_delete BEFORE DELETE ON support_messages BEGIN SELECT RAISE(ABORT, 'Support messages are immutable'); END;

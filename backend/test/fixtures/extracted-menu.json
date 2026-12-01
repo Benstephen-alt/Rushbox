@@ -1,0 +1,3604 @@
+{
+  "schemaVersion": 1,
+  "sourceFile": "RushBox_All_Restaurant_Menus.pdf",
+  "sourceSha256": "5121056bfa0658ae5cae636f3038c11bdb427c71d54bbd330d32628a989e3cbe",
+  "restaurants": [
+    {
+      "name": "Bosal Restaurant",
+      "categories": [
+        "Rice Menu",
+        "Soup Menu (includes 2 swallows)",
+        "Other Dishes",
+        "Proteins",
+        "Local Dishes",
+        "Fruit Juice"
+      ],
+      "products": [
+        {
+          "name": "White Rice & Stew",
+          "category": "Rice Menu",
+          "sourcePage": 2,
+          "sourcePrice": "₦2,500",
+          "sourceText": "White Rice & Stew ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Jollof Rice",
+          "category": "Rice Menu",
+          "sourcePage": 2,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Jollof Rice ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fried Rice",
+          "category": "Rice Menu",
+          "sourcePage": 2,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Fried Rice ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Rice & Chicken Sauce",
+          "category": "Rice Menu",
+          "sourcePage": 2,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Rice & Chicken Sauce ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Egusi Soup",
+          "category": "Soup Menu (includes 2 swallows)",
+          "sourcePage": 2,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Egusi Soup ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ogbono Soup",
+          "category": "Soup Menu (includes 2 swallows)",
+          "sourcePage": 2,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Ogbono Soup ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Bitter Leaf Soup",
+          "category": "Soup Menu (includes 2 swallows)",
+          "sourcePage": 2,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Bitter Leaf Soup ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Oha Soup",
+          "category": "Soup Menu (includes 2 swallows)",
+          "sourcePage": 2,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Oha Soup ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Vegetable Soup",
+          "category": "Soup Menu (includes 2 swallows)",
+          "sourcePage": 2,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Vegetable Soup ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Yam & Sauce",
+          "category": "Other Dishes",
+          "sourcePage": 2,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Yam & Sauce ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Spaghetti",
+          "category": "Other Dishes",
+          "sourcePage": 2,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Spaghetti ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Moi Moi (1 wrap)",
+          "category": "Other Dishes",
+          "sourcePage": 2,
+          "sourcePrice": "₦500",
+          "sourceText": "Moi Moi (1 wrap) ₦500",
+          "description": "",
+          "price": 500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "1 wrap"
+        },
+        {
+          "name": "Beans & Plantain",
+          "category": "Other Dishes",
+          "sourcePage": 2,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Beans & Plantain ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fried Plantain (4 pieces)",
+          "category": "Other Dishes",
+          "sourcePage": 2,
+          "sourcePrice": "₦200",
+          "sourceText": "Fried Plantain (4 pieces) ₦200",
+          "description": "",
+          "price": 200,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "4 pieces"
+        },
+        {
+          "name": "Egg",
+          "category": "Proteins",
+          "sourcePage": 2,
+          "sourcePrice": "₦300",
+          "sourceText": "Egg ₦300",
+          "description": "",
+          "price": 300,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken (big)",
+          "category": "Proteins",
+          "sourcePage": 2,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Chicken (big) ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "big"
+        },
+        {
+          "name": "Chicken (small)",
+          "category": "Proteins",
+          "sourcePage": 2,
+          "sourcePrice": "1,000–2,000",
+          "sourceText": "Chicken (small) 1,000–2,000",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm exact price/portion within the listed range"
+          ],
+          "priceRange": [
+            1000,
+            2000
+          ],
+          "portion": "small"
+        },
+        {
+          "name": "Goat Meat",
+          "category": "Proteins",
+          "sourcePage": 3,
+          "sourcePrice": "1,000–2,000",
+          "sourceText": "Goat Meat 1,000–2,000",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm exact price/portion within the listed range"
+          ],
+          "priceRange": [
+            1000,
+            2000
+          ],
+          "portion": null
+        },
+        {
+          "name": "Pepper Soup",
+          "category": "Proteins",
+          "sourcePage": 3,
+          "sourcePrice": "₦2,000",
+          "sourceText": "Pepper Soup ₦2,000",
+          "description": "",
+          "price": 2000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fish",
+          "category": "Proteins",
+          "sourcePage": 3,
+          "sourcePrice": "1,000–2,000",
+          "sourceText": "Fish 1,000–2,000",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm exact price/portion within the listed range"
+          ],
+          "priceRange": [
+            1000,
+            2000
+          ],
+          "portion": null
+        },
+        {
+          "name": "Ponmo",
+          "category": "Proteins",
+          "sourcePage": 3,
+          "sourcePrice": "₦500",
+          "sourceText": "Ponmo ₦500",
+          "description": "",
+          "price": 500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ayaraya Ji",
+          "category": "Local Dishes",
+          "sourcePage": 3,
+          "sourcePrice": "₦2,000",
+          "sourceText": "Ayaraya Ji ₦2,000",
+          "description": "",
+          "price": 2000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Achicha",
+          "category": "Local Dishes",
+          "sourcePage": 3,
+          "sourcePrice": "₦2,000",
+          "sourceText": "Achicha ₦2,000",
+          "description": "",
+          "price": 2000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ayaraya Oka",
+          "category": "Local Dishes",
+          "sourcePage": 3,
+          "sourcePrice": "₦2,000",
+          "sourceText": "Ayaraya Oka ₦2,000",
+          "description": "",
+          "price": 2000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Pineapple Juice",
+          "category": "Fruit Juice",
+          "sourcePage": 3,
+          "sourcePrice": "500–2,000",
+          "sourceText": "Pineapple Juice 500–2,000",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm exact price/portion within the listed range"
+          ],
+          "priceRange": [
+            500,
+            2000
+          ],
+          "portion": null
+        },
+        {
+          "name": "Orange & Apple",
+          "category": "Fruit Juice",
+          "sourcePage": 3,
+          "sourcePrice": "500–2,000",
+          "sourceText": "Orange & Apple 500–2,000",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm exact price/portion within the listed range"
+          ],
+          "priceRange": [
+            500,
+            2000
+          ],
+          "portion": null
+        },
+        {
+          "name": "Watermelon, Grape & Beetroot",
+          "category": "Fruit Juice",
+          "sourcePage": 3,
+          "sourcePrice": "500–2,000",
+          "sourceText": "Watermelon, Grape & Beetroot 500–2,000",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm exact price/portion within the listed range"
+          ],
+          "priceRange": [
+            500,
+            2000
+          ],
+          "portion": null
+        },
+        {
+          "name": "Tigernut Drink",
+          "category": "Fruit Juice",
+          "sourcePage": 3,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Tigernut Drink ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        }
+      ],
+      "notes": [
+        "Takeaway surcharge shown in menu: ₦200 (confirm which items it applies to)."
+      ],
+      "pages": [
+        2,
+        3
+      ],
+      "expectedProducts": 28,
+      "expectedCategories": 6,
+      "reviewReasons": []
+    },
+    {
+      "name": "Sogo Emporium",
+      "categories": [
+        "Appetizers",
+        "Condiments",
+        "Local Dishes",
+        "Soups",
+        "Stews",
+        "Rice",
+        "Swallow",
+        "Salad"
+      ],
+      "products": [
+        {
+          "name": "Smoothie",
+          "category": "Appetizers",
+          "sourcePage": 4,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Smoothie ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fruit Juice",
+          "category": "Appetizers",
+          "sourcePage": 4,
+          "sourcePrice": "1,500–2,000 (verify)",
+          "sourceText": "Fruit Juice 1,500–2,000 (verify)",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm exact price/portion within the listed range",
+            "Source explicitly requests confirmation"
+          ],
+          "priceRange": [
+            1500,
+            2000
+          ],
+          "portion": null
+        },
+        {
+          "name": "Fish",
+          "category": "Condiments",
+          "sourcePage": 4,
+          "sourcePrice": "₦1,500",
+          "sourceText": "Fish ₦1,500",
+          "description": "",
+          "price": 1500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken",
+          "category": "Condiments",
+          "sourcePage": 4,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Chicken ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Beef",
+          "category": "Condiments",
+          "sourcePage": 4,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Beef ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Turkey",
+          "category": "Condiments",
+          "sourcePage": 4,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Turkey ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Pork",
+          "category": "Condiments",
+          "sourcePage": 4,
+          "sourcePrice": "₦2,000",
+          "sourceText": "Pork ₦2,000",
+          "description": "",
+          "price": 2000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ukwa",
+          "category": "Local Dishes",
+          "sourcePage": 4,
+          "sourcePrice": "₦2,000",
+          "sourceText": "Ukwa ₦2,000",
+          "description": "",
+          "price": 2000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Achicha",
+          "category": "Local Dishes",
+          "sourcePage": 4,
+          "sourcePrice": "Price not shown",
+          "sourceText": "Achicha Price not shown",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Price not shown"
+          ],
+          "portion": null
+        },
+        {
+          "name": "Abacha",
+          "category": "Local Dishes",
+          "sourcePage": 4,
+          "sourcePrice": "₦1,500",
+          "sourceText": "Abacha ₦1,500",
+          "description": "",
+          "price": 1500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Egusi",
+          "category": "Soups",
+          "sourcePage": 4,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Egusi ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ogbono",
+          "category": "Soups",
+          "sourcePage": 4,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Ogbono ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Oha",
+          "category": "Soups",
+          "sourcePage": 4,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Oha ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Onugbu",
+          "category": "Soups",
+          "sourcePage": 4,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Onugbu ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Nsala",
+          "category": "Soups",
+          "sourcePage": 4,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Nsala ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Vegetable",
+          "category": "Soups",
+          "sourcePage": 4,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Vegetable ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Tomato",
+          "category": "Stews",
+          "sourcePage": 5,
+          "sourcePrice": "Price not shown",
+          "sourceText": "Tomato Price not shown",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Price not shown"
+          ],
+          "portion": null
+        },
+        {
+          "name": "Pepper",
+          "category": "Stews",
+          "sourcePage": 5,
+          "sourcePrice": "Price not shown",
+          "sourceText": "Pepper Price not shown",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Price not shown"
+          ],
+          "portion": null
+        },
+        {
+          "name": "Banga",
+          "category": "Stews",
+          "sourcePage": 5,
+          "sourcePrice": "Price not shown",
+          "sourceText": "Banga Price not shown",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Price not shown"
+          ],
+          "portion": null
+        },
+        {
+          "name": "Vegetable",
+          "category": "Stews",
+          "sourcePage": 5,
+          "sourcePrice": "Price not shown",
+          "sourceText": "Vegetable Price not shown",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Price not shown"
+          ],
+          "portion": null
+        },
+        {
+          "name": "Jollof",
+          "category": "Rice",
+          "sourcePage": 5,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Jollof ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fried",
+          "category": "Rice",
+          "sourcePage": 5,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Fried ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "White",
+          "category": "Rice",
+          "sourcePage": 5,
+          "sourcePrice": "₦3,000",
+          "sourceText": "White ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Coconut",
+          "category": "Rice",
+          "sourcePage": 5,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Coconut ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Basmati",
+          "category": "Rice",
+          "sourcePage": 5,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Basmati ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Akpu",
+          "category": "Swallow",
+          "sourcePage": 5,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Akpu ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Semo",
+          "category": "Swallow",
+          "sourcePage": 5,
+          "sourcePrice": "₦500",
+          "sourceText": "Semo ₦500",
+          "description": "",
+          "price": 500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Eba",
+          "category": "Swallow",
+          "sourcePage": 5,
+          "sourcePrice": "₦500",
+          "sourceText": "Eba ₦500",
+          "description": "",
+          "price": 500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Amala",
+          "category": "Swallow",
+          "sourcePage": 5,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Amala ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Mixed Salad",
+          "category": "Salad",
+          "sourcePage": 5,
+          "sourcePrice": "₦500",
+          "sourceText": "Mixed Salad ₦500",
+          "description": "",
+          "price": 500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken Salad",
+          "category": "Salad",
+          "sourcePage": 5,
+          "sourcePrice": "₦800",
+          "sourceText": "Chicken Salad ₦800",
+          "description": "",
+          "price": 800,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        }
+      ],
+      "notes": [],
+      "pages": [
+        4,
+        5
+      ],
+      "expectedProducts": 31,
+      "expectedCategories": 8,
+      "reviewReasons": []
+    },
+    {
+      "name": "Marvelous Kitchen (Hot Pot)",
+      "categories": [
+        "Rice Dishes",
+        "Traditional Delights",
+        "Soups & Swallows",
+        "Pepper Soup & Proteins",
+        "Extras & Sides"
+      ],
+      "products": [
+        {
+          "name": "White Rice & Sauce",
+          "category": "Rice Dishes",
+          "sourcePage": 6,
+          "sourcePrice": "₦4,000",
+          "sourceText": "White Rice & Sauce ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "White Rice & Banga",
+          "category": "Rice Dishes",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "White Rice & Banga ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "White Rice & Stew",
+          "category": "Rice Dishes",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "White Rice & Stew ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "White Rice & Vegetable",
+          "category": "Rice Dishes",
+          "sourcePage": 6,
+          "sourcePrice": "₦4,000",
+          "sourceText": "White Rice & Vegetable ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "White Rice & Pepper Soup",
+          "category": "Rice Dishes",
+          "sourcePage": 6,
+          "sourcePrice": "₦4,000",
+          "sourceText": "White Rice & Pepper Soup ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fried Rice",
+          "category": "Rice Dishes",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Fried Rice ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Jollof Rice",
+          "category": "Rice Dishes",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Jollof Rice ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chinese Fried Rice",
+          "category": "Rice Dishes",
+          "sourcePage": 6,
+          "sourcePrice": "₦4,500",
+          "sourceText": "Chinese Fried Rice ₦4,500",
+          "description": "",
+          "price": 4500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Coconut Rice",
+          "category": "Rice Dishes",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Coconut Rice ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Spaghetti",
+          "category": "Rice Dishes",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Spaghetti ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Yam & Egg Sauce",
+          "category": "Traditional Delights",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Yam & Egg Sauce ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Achicha",
+          "category": "Traditional Delights",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Achicha ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ukwa",
+          "category": "Traditional Delights",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Ukwa ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ayaraya Ji / Oka",
+          "category": "Traditional Delights",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Ayaraya Ji / Oka ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Abacha",
+          "category": "Traditional Delights",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Abacha ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Egusi Soup",
+          "category": "Soups & Swallows",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Egusi Soup ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Vegetable Soup",
+          "category": "Soups & Swallows",
+          "sourcePage": 6,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Vegetable Soup ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Oha Soup",
+          "category": "Soups & Swallows",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Oha Soup ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Okra Soup",
+          "category": "Soups & Swallows",
+          "sourcePage": 6,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Okra Soup ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ogbono Soup",
+          "category": "Soups & Swallows",
+          "sourcePage": 7,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Ogbono Soup ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Bitterleaf Soup",
+          "category": "Soups & Swallows",
+          "sourcePage": 7,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Bitterleaf Soup ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Pepper Soup",
+          "category": "Pepper Soup & Proteins",
+          "sourcePage": 7,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Pepper Soup ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Peppered Chicken",
+          "category": "Pepper Soup & Proteins",
+          "sourcePage": 7,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Peppered Chicken ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Peppered Goat Meat",
+          "category": "Pepper Soup & Proteins",
+          "sourcePage": 7,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Peppered Goat Meat ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Peppered Kpomo",
+          "category": "Pepper Soup & Proteins",
+          "sourcePage": 7,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Peppered Kpomo ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Dried Fish (big)",
+          "category": "Pepper Soup & Proteins",
+          "sourcePage": 7,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Dried Fish (big) ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "big"
+        },
+        {
+          "name": "Dried Fish (small)",
+          "category": "Pepper Soup & Proteins",
+          "sourcePage": 7,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Dried Fish (small) ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "small"
+        },
+        {
+          "name": "Fried Fish (tails)",
+          "category": "Pepper Soup & Proteins",
+          "sourcePage": 7,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Fried Fish (tails) ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "tails"
+        },
+        {
+          "name": "Fried Fish (centers)",
+          "category": "Pepper Soup & Proteins",
+          "sourcePage": 7,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Fried Fish (centers) ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "centers"
+        },
+        {
+          "name": "Beef",
+          "category": "Pepper Soup & Proteins",
+          "sourcePage": 7,
+          "sourcePrice": "₦500",
+          "sourceText": "Beef ₦500",
+          "description": "",
+          "price": 500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken",
+          "category": "Pepper Soup & Proteins",
+          "sourcePage": 7,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Chicken ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Beef Kebab",
+          "category": "Pepper Soup & Proteins",
+          "sourcePage": 7,
+          "sourcePrice": "₦2,000",
+          "sourceText": "Beef Kebab ₦2,000",
+          "description": "",
+          "price": 2000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Salad",
+          "category": "Extras & Sides",
+          "sourcePage": 7,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Salad ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Extra White Rice",
+          "category": "Extras & Sides",
+          "sourcePage": 7,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Extra White Rice ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Moi Moi",
+          "category": "Extras & Sides",
+          "sourcePage": 7,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Moi Moi ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        }
+      ],
+      "notes": [],
+      "pages": [
+        6,
+        7
+      ],
+      "expectedProducts": 35,
+      "expectedCategories": 5,
+      "reviewReasons": []
+    },
+    {
+      "name": "Mac-Amazing Shawarma & Grills",
+      "categories": [
+        "Shawarma",
+        "Pizza",
+        "Gizzard"
+      ],
+      "products": [
+        {
+          "name": "Beef Shawarma Regular",
+          "category": "Shawarma",
+          "sourcePage": 8,
+          "sourcePrice": "Price obscured",
+          "sourceText": "Beef Shawarma Regular Price obscured",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Price obscured"
+          ],
+          "portion": null
+        },
+        {
+          "name": "Beef Special",
+          "category": "Shawarma",
+          "sourcePage": 8,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Beef Special ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken Regular",
+          "category": "Shawarma",
+          "sourcePage": 8,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Chicken Regular ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken Special",
+          "category": "Shawarma",
+          "sourcePage": 8,
+          "sourcePrice": "₦4,500",
+          "sourceText": "Chicken Special ₦4,500",
+          "description": "",
+          "price": 4500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken & Beef (option 1)",
+          "category": "Shawarma",
+          "sourcePage": 8,
+          "sourcePrice": "₦4,500",
+          "sourceText": "Chicken & Beef (option 1) ₦4,500",
+          "description": "",
+          "price": 4500,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm meaning of source option label"
+          ],
+          "portion": "option 1"
+        },
+        {
+          "name": "Chicken & Beef (option 2)",
+          "category": "Shawarma",
+          "sourcePage": 8,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Chicken & Beef (option 2) ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm meaning of source option label"
+          ],
+          "portion": "option 2"
+        },
+        {
+          "name": "Giant Shawarma",
+          "category": "Shawarma",
+          "sourcePage": 8,
+          "sourcePrice": "₦7,000",
+          "sourceText": "Giant Shawarma ₦7,000",
+          "description": "",
+          "price": 7000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Giant Pizza",
+          "category": "Pizza",
+          "sourcePage": 8,
+          "sourcePrice": "₦30,000",
+          "sourceText": "Giant Pizza ₦30,000",
+          "description": "",
+          "price": 30000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Family Extra Pizza",
+          "category": "Pizza",
+          "sourcePage": 8,
+          "sourcePrice": "₦25,000",
+          "sourceText": "Family Extra Pizza ₦25,000",
+          "description": "",
+          "price": 25000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "BBQ Chicken & Beef Pizza",
+          "category": "Pizza",
+          "sourcePage": 8,
+          "sourcePrice": "₦20,000",
+          "sourceText": "BBQ Chicken & Beef Pizza ₦20,000",
+          "description": "",
+          "price": 20000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "BBQ Chicken Pizza",
+          "category": "Pizza",
+          "sourcePage": 8,
+          "sourcePrice": "17,000–18,000",
+          "sourceText": "BBQ Chicken Pizza 17,000–18,000",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm exact price/portion within the listed range"
+          ],
+          "priceRange": [
+            17000,
+            18000
+          ],
+          "portion": null
+        },
+        {
+          "name": "Beef Pizza",
+          "category": "Pizza",
+          "sourcePage": 8,
+          "sourcePrice": "₦16,000",
+          "sourceText": "Beef Pizza ₦16,000",
+          "description": "",
+          "price": 16000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Beef Pizza Regular",
+          "category": "Pizza",
+          "sourcePage": 8,
+          "sourcePrice": "₦15,000",
+          "sourceText": "Beef Pizza Regular ₦15,000",
+          "description": "",
+          "price": 15000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Sausage Pizza",
+          "category": "Pizza",
+          "sourcePage": 8,
+          "sourcePrice": "₦13,000",
+          "sourceText": "Sausage Pizza ₦13,000",
+          "description": "",
+          "price": 13000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Sausage Pizza Regular",
+          "category": "Pizza",
+          "sourcePage": 8,
+          "sourcePrice": "₦12,000",
+          "sourceText": "Sausage Pizza Regular ₦12,000",
+          "description": "",
+          "price": 12000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Gizzard Stick",
+          "category": "Gizzard",
+          "sourcePage": 8,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Gizzard Stick ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Gizzard Boost",
+          "category": "Gizzard",
+          "sourcePage": 8,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Gizzard Boost ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        }
+      ],
+      "notes": [],
+      "pages": [
+        8
+      ],
+      "expectedProducts": 17,
+      "expectedCategories": 3,
+      "reviewReasons": []
+    },
+    {
+      "name": "Shawarma King by Pick and Chow",
+      "categories": [
+        "Regulars",
+        "Specials"
+      ],
+      "products": [
+        {
+          "name": "Chicken + Beef + Sausage",
+          "category": "Regulars",
+          "sourcePage": 9,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Chicken + Beef + Sausage ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Beef + Sausage",
+          "category": "Regulars",
+          "sourcePage": 9,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Beef + Sausage ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken Shawarma + Sausage",
+          "category": "Regulars",
+          "sourcePage": 9,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Chicken Shawarma + Sausage ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken + Beef + Double Sausage",
+          "category": "Specials",
+          "sourcePage": 9,
+          "sourcePrice": "₦4,500",
+          "sourceText": "Chicken + Beef + Double Sausage ₦4,500",
+          "description": "",
+          "price": 4500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "King Special: Chicken + Beef + Double Sausage",
+          "category": "Specials",
+          "sourcePage": 9,
+          "sourcePrice": "₦6,000",
+          "sourceText": "King Special: Chicken + Beef + Double Sausage ₦6,000",
+          "description": "",
+          "price": 6000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Pure Chicken King Size: Extra Chicken + Double Sausage",
+          "category": "Specials",
+          "sourcePage": 9,
+          "sourcePrice": "₦6,500",
+          "sourceText": "Pure Chicken King Size: Extra Chicken + Double Sausage ₦6,500",
+          "description": "",
+          "price": 6500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        }
+      ],
+      "notes": [],
+      "pages": [
+        9
+      ],
+      "expectedProducts": 6,
+      "expectedCategories": 2,
+      "reviewReasons": []
+    },
+    {
+      "name": "Cheesybite Pizza",
+      "categories": [
+        "Pizza — Small / Medium / Large",
+        "Specials — Medium / Large",
+        "Extra Toppings"
+      ],
+      "products": [
+        {
+          "name": "Chicken Tikka",
+          "category": "Pizza — Small / Medium / Large",
+          "sourcePage": 10,
+          "sourcePrice": "8,500 / 13,000 / 16,500",
+          "sourceText": "Chicken Tikka 8,500 / 13,000 / 16,500",
+          "description": "",
+          "price": null,
+          "variations": [
+            {
+              "label": "Small",
+              "price": 8500,
+              "available": true
+            },
+            {
+              "label": "Medium",
+              "price": 13000,
+              "available": true
+            },
+            {
+              "label": "Large",
+              "price": 16500,
+              "available": true
+            }
+          ],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Beef Tikka",
+          "category": "Pizza — Small / Medium / Large",
+          "sourcePage": 10,
+          "sourcePrice": "— / 14,500 / 17,500",
+          "sourceText": "Beef Tikka — / 14,500 / 17,500",
+          "description": "",
+          "price": null,
+          "variations": [
+            {
+              "label": "Medium",
+              "price": 14500,
+              "available": true
+            },
+            {
+              "label": "Large",
+              "price": 17500,
+              "available": true
+            }
+          ],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Veggies Galore",
+          "category": "Pizza — Small / Medium / Large",
+          "sourcePage": 10,
+          "sourcePrice": "8,500 / 13,000 / 16,500",
+          "sourceText": "Veggies Galore 8,500 / 13,000 / 16,500",
+          "description": "",
+          "price": null,
+          "variations": [
+            {
+              "label": "Small",
+              "price": 8500,
+              "available": true
+            },
+            {
+              "label": "Medium",
+              "price": 13000,
+              "available": true
+            },
+            {
+              "label": "Large",
+              "price": 16500,
+              "available": true
+            }
+          ],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Sausage Fest",
+          "category": "Pizza — Small / Medium / Large",
+          "sourcePage": 10,
+          "sourcePrice": "8,500 / 14,000 / 16,500",
+          "sourceText": "Sausage Fest 8,500 / 14,000 / 16,500",
+          "description": "",
+          "price": null,
+          "variations": [
+            {
+              "label": "Small",
+              "price": 8500,
+              "available": true
+            },
+            {
+              "label": "Medium",
+              "price": 14000,
+              "available": true
+            },
+            {
+              "label": "Large",
+              "price": 16500,
+              "available": true
+            }
+          ],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Magarita",
+          "category": "Pizza — Small / Medium / Large",
+          "sourcePage": 10,
+          "sourcePrice": "7,000 / 10,000 / 13,000",
+          "sourceText": "Magarita 7,000 / 10,000 / 13,000",
+          "description": "",
+          "price": null,
+          "variations": [
+            {
+              "label": "Small",
+              "price": 7000,
+              "available": true
+            },
+            {
+              "label": "Medium",
+              "price": 10000,
+              "available": true
+            },
+            {
+              "label": "Large",
+              "price": 13000,
+              "available": true
+            }
+          ],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fids Special (beef suya)",
+          "category": "Pizza — Small / Medium / Large",
+          "sourcePage": 10,
+          "sourcePrice": "— / 15,000 / 17,000",
+          "sourceText": "Fids Special (beef suya) — / 15,000 / 17,000",
+          "description": "",
+          "price": null,
+          "variations": [
+            {
+              "label": "Medium",
+              "price": 15000,
+              "available": true
+            },
+            {
+              "label": "Large",
+              "price": 17000,
+              "available": true
+            }
+          ],
+          "reviewReasons": [],
+          "portion": "beef suya"
+        },
+        {
+          "name": "Chicken Bali (mushroom & pineapple)",
+          "category": "Pizza — Small / Medium / Large",
+          "sourcePage": 10,
+          "sourcePrice": "— / 15,000 / 17,000",
+          "sourceText": "Chicken Bali (mushroom & pineapple) — / 15,000 / 17,000",
+          "description": "",
+          "price": null,
+          "variations": [
+            {
+              "label": "Medium",
+              "price": 15000,
+              "available": true
+            },
+            {
+              "label": "Large",
+              "price": 17000,
+              "available": true
+            }
+          ],
+          "reviewReasons": [],
+          "portion": "mushroom & pineapple"
+        },
+        {
+          "name": "My Cheesybite Pizza (choose 3 toppings)",
+          "category": "Specials — Medium / Large",
+          "sourcePage": 10,
+          "sourcePrice": "17,500 / 20,000",
+          "sourceText": "My Cheesybite Pizza (choose 3 toppings) 17,500 / 20,000",
+          "description": "",
+          "price": null,
+          "variations": [
+            {
+              "label": "Medium",
+              "price": 17500,
+              "available": true
+            },
+            {
+              "label": "Large",
+              "price": 20000,
+              "available": true
+            }
+          ],
+          "reviewReasons": [
+            "Confirm available flavour/topping choices before enabling this customised item"
+          ],
+          "portion": "choose 3 toppings"
+        },
+        {
+          "name": "Double Delight (2 flavours in one)",
+          "category": "Specials — Medium / Large",
+          "sourcePage": 10,
+          "sourcePrice": "16,000 / 19,000",
+          "sourceText": "Double Delight (2 flavours in one) 16,000 / 19,000",
+          "description": "",
+          "price": null,
+          "variations": [
+            {
+              "label": "Medium",
+              "price": 16000,
+              "available": true
+            },
+            {
+              "label": "Large",
+              "price": 19000,
+              "available": true
+            }
+          ],
+          "reviewReasons": [
+            "Confirm available flavour/topping choices before enabling this customised item"
+          ],
+          "portion": "2 flavours in one"
+        },
+        {
+          "name": "Extra Beef or Chicken",
+          "category": "Extra Toppings",
+          "sourcePage": 10,
+          "sourcePrice": "₦2,000",
+          "sourceText": "Extra Beef or Chicken ₦2,000",
+          "description": "",
+          "price": 2000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Extra Cheese",
+          "category": "Extra Toppings",
+          "sourcePage": 10,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Extra Cheese ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Extra Sausage",
+          "category": "Extra Toppings",
+          "sourcePage": 10,
+          "sourcePrice": "₦1,500",
+          "sourceText": "Extra Sausage ₦1,500",
+          "description": "",
+          "price": 1500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Veggies",
+          "category": "Extra Toppings",
+          "sourcePage": 10,
+          "sourcePrice": "₦1,500",
+          "sourceText": "Veggies ₦1,500",
+          "description": "",
+          "price": 1500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Extra Mushrooms",
+          "category": "Extra Toppings",
+          "sourcePage": 10,
+          "sourcePrice": "₦2,000",
+          "sourceText": "Extra Mushrooms ₦2,000",
+          "description": "",
+          "price": 2000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        }
+      ],
+      "notes": [],
+      "pages": [
+        10
+      ],
+      "expectedProducts": 14,
+      "expectedCategories": 3,
+      "reviewReasons": []
+    },
+    {
+      "name": "Unidentified Smoothie & Parfait Menu",
+      "categories": [
+        "Fruit Salads & Parfaits",
+        "Drinks & Specials"
+      ],
+      "products": [
+        {
+          "name": "Trome Fresh Fruit Salad",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦11,000",
+          "sourceText": "Trome Fresh Fruit Salad ₦11,000",
+          "description": "",
+          "price": 11000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Premium Fruit Salad",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦9,000",
+          "sourceText": "Premium Fruit Salad ₦9,000",
+          "description": "",
+          "price": 9000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Mini Premium Fruit Salad",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦5,500",
+          "sourceText": "Mini Premium Fruit Salad ₦5,500",
+          "description": "",
+          "price": 5500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Standard Fruit Salad",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦7,000",
+          "sourceText": "Standard Fruit Salad ₦7,000",
+          "description": "",
+          "price": 7000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Mini Standard Fruit Salad",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦4,500",
+          "sourceText": "Mini Standard Fruit Salad ₦4,500",
+          "description": "",
+          "price": 4500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Watermelon Salad",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Watermelon Salad ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Premium Parfait",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦8,500",
+          "sourceText": "Premium Parfait ₦8,500",
+          "description": "",
+          "price": 8500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Standard Parfait",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦7,000",
+          "sourceText": "Standard Parfait ₦7,000",
+          "description": "",
+          "price": 7000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Mini Standard Parfait",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Mini Standard Parfait ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Nut Parfait",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦6,500",
+          "sourceText": "Nut Parfait ₦6,500",
+          "description": "",
+          "price": 6500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Cake Parfait",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦7,500",
+          "sourceText": "Cake Parfait ₦7,500",
+          "description": "",
+          "price": 7500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fruit Parfait",
+          "category": "Fruit Salads & Parfaits",
+          "sourcePage": 11,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Fruit Parfait ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Tiger Nut Milk",
+          "category": "Drinks & Specials",
+          "sourcePage": 11,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Tiger Nut Milk ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Standard Milk Shake",
+          "category": "Drinks & Specials",
+          "sourcePage": 11,
+          "sourcePrice": "₦6,500",
+          "sourceText": "Standard Milk Shake ₦6,500",
+          "description": "",
+          "price": 6500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Mini Standard Milk Shake",
+          "category": "Drinks & Specials",
+          "sourcePage": 11,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Mini Standard Milk Shake ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chocolate Milk Shake",
+          "category": "Drinks & Specials",
+          "sourcePage": 11,
+          "sourcePrice": "₦7,000",
+          "sourceText": "Chocolate Milk Shake ₦7,000",
+          "description": "",
+          "price": 7000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Strawberry Milk Shake",
+          "category": "Drinks & Specials",
+          "sourcePage": 11,
+          "sourcePrice": "₦7,500",
+          "sourceText": "Strawberry Milk Shake ₦7,500",
+          "description": "",
+          "price": 7500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Watermelon Fruit Juice",
+          "category": "Drinks & Specials",
+          "sourcePage": 11,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Watermelon Fruit Juice ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Tropical Blend Fruit Juice",
+          "category": "Drinks & Specials",
+          "sourcePage": 11,
+          "sourcePrice": "₦4,500",
+          "sourceText": "Tropical Blend Fruit Juice ₦4,500",
+          "description": "",
+          "price": 4500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Pine-Ginger Blast Fruit Juice",
+          "category": "Drinks & Specials",
+          "sourcePage": 11,
+          "sourcePrice": "₦4,500",
+          "sourceText": "Pine-Ginger Blast Fruit Juice ₦4,500",
+          "description": "",
+          "price": 4500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Mocktail",
+          "category": "Drinks & Specials",
+          "sourcePage": 11,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Mocktail ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fruit Cake",
+          "category": "Drinks & Specials",
+          "sourcePage": 11,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Fruit Cake ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Frappuccino",
+          "category": "Drinks & Specials",
+          "sourcePage": 12,
+          "sourcePrice": "₦6,000",
+          "sourceText": "Frappuccino ₦6,000",
+          "description": "",
+          "price": 6000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chocolate Frappuccino",
+          "category": "Drinks & Specials",
+          "sourcePage": 12,
+          "sourcePrice": "₦6,500",
+          "sourceText": "Chocolate Frappuccino ₦6,500",
+          "description": "",
+          "price": 6500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Slushie Watermelon",
+          "category": "Drinks & Specials",
+          "sourcePage": 12,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Slushie Watermelon ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Slushie Pineapple",
+          "category": "Drinks & Specials",
+          "sourcePage": 12,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Slushie Pineapple ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        }
+      ],
+      "notes": [],
+      "pages": [
+        11,
+        12
+      ],
+      "expectedProducts": 26,
+      "expectedCategories": 2,
+      "reviewReasons": [
+        "Restaurant identity not supplied; placeholder source title must be confirmed"
+      ]
+    },
+    {
+      "name": "Jroyal",
+      "categories": [
+        "Meals",
+        "Proteins",
+        "Bakery",
+        "Sides",
+        "Pastries & Snacks",
+        "Pizza",
+        "Ice Cream",
+        "Fruit Drinks",
+        "Soft Drinks",
+        "Yoghurt & Milk Drinks",
+        "Coffee",
+        "Green Tea",
+        "Fruit Tea",
+        "Special Tea",
+        "Milkshakes",
+        "Hot Chocolate",
+        "Boba Tea",
+        "Shawarma"
+      ],
+      "products": [
+        {
+          "name": "Fried Rice",
+          "category": "Meals",
+          "sourcePage": 13,
+          "sourcePrice": "₦3,800",
+          "sourceText": "Fried Rice ₦3,800",
+          "description": "",
+          "price": 3800,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Jambalaya Rice",
+          "category": "Meals",
+          "sourcePage": 13,
+          "sourcePrice": "₦4,800",
+          "sourceText": "Jambalaya Rice ₦4,800",
+          "description": "",
+          "price": 4800,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Native Rice",
+          "category": "Meals",
+          "sourcePage": 13,
+          "sourcePrice": "₦3,800",
+          "sourceText": "Native Rice ₦3,800",
+          "description": "",
+          "price": 3800,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Smokey Jollof Rice",
+          "category": "Meals",
+          "sourcePage": 13,
+          "sourcePrice": "₦3,800",
+          "sourceText": "Smokey Jollof Rice ₦3,800",
+          "description": "",
+          "price": 3800,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken Cut",
+          "category": "Proteins",
+          "sourcePage": 13,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Chicken Cut ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Peppered Chicken",
+          "category": "Proteins",
+          "sourcePage": 13,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Peppered Chicken ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken Wings",
+          "category": "Proteins",
+          "sourcePage": 13,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Chicken Wings ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Sardine Bread",
+          "category": "Bakery",
+          "sourcePage": 13,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Sardine Bread ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Milk Bread",
+          "category": "Bakery",
+          "sourcePage": 13,
+          "sourcePrice": "₦2,000",
+          "sourceText": "Milk Bread ₦2,000",
+          "description": "",
+          "price": 2000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Leaf Moi Moi",
+          "category": "Sides",
+          "sourcePage": 13,
+          "sourcePrice": "₦500",
+          "sourceText": "Leaf Moi Moi ₦500",
+          "description": "",
+          "price": 500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Cake Slice",
+          "category": "Pastries & Snacks",
+          "sourcePage": 13,
+          "sourcePrice": "₦6,000",
+          "sourceText": "Cake Slice ₦6,000",
+          "description": "",
+          "price": 6000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Cake Parfait",
+          "category": "Pastries & Snacks",
+          "sourcePage": 13,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Cake Parfait ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Cake Square",
+          "category": "Pastries & Snacks",
+          "sourcePage": 13,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Cake Square ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chopmore",
+          "category": "Pastries & Snacks",
+          "sourcePage": 13,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Chopmore ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Beef Salad",
+          "category": "Pastries & Snacks",
+          "sourcePage": 13,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Beef Salad ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Milky Doughnut",
+          "category": "Pastries & Snacks",
+          "sourcePage": 14,
+          "sourcePrice": "₦1,250",
+          "sourceText": "Milky Doughnut ₦1,250",
+          "description": "",
+          "price": 1250,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ring Choco Doughnut",
+          "category": "Pastries & Snacks",
+          "sourcePage": 14,
+          "sourcePrice": "₦1,500",
+          "sourceText": "Ring Choco Doughnut ₦1,500",
+          "description": "",
+          "price": 1500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Small Beefy Pizza Box (7 slices)",
+          "category": "Pizza",
+          "sourcePage": 14,
+          "sourcePrice": "₦14,500",
+          "sourceText": "Small Beefy Pizza Box (7 slices) ₦14,500",
+          "description": "",
+          "price": 14500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "7 slices"
+        },
+        {
+          "name": "Frosty Bite (1.8ml — verify size)",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "₦13,000",
+          "sourceText": "Frosty Bite (1.8ml — verify size) ₦13,000",
+          "description": "",
+          "price": 13000,
+          "variations": [],
+          "reviewReasons": [
+            "Source explicitly requests confirmation"
+          ],
+          "portion": "1.8ml — verify size"
+        },
+        {
+          "name": "Oreo Ice Cream",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "₦25,000",
+          "sourceText": "Oreo Ice Cream ₦25,000",
+          "description": "",
+          "price": 25000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Frosty Bite (550ml)",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "₦4,800",
+          "sourceText": "Frosty Bite (550ml) ₦4,800",
+          "description": "",
+          "price": 4800,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "550ml"
+        },
+        {
+          "name": "Frosty Bite (250ml)",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "₦2,900",
+          "sourceText": "Frosty Bite (250ml) ₦2,900",
+          "description": "",
+          "price": 2900,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "250ml"
+        },
+        {
+          "name": "Supreme Ice Cream (900ml)",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Supreme Ice Cream (900ml) ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "900ml"
+        },
+        {
+          "name": "Fanice (450ml)",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "₦3,200",
+          "sourceText": "Fanice (450ml) ₦3,200",
+          "description": "",
+          "price": 3200,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "450ml"
+        },
+        {
+          "name": "Fanice (900ml)",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Fanice (900ml) ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "900ml"
+        },
+        {
+          "name": "Fanice Sachet",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "₦700",
+          "sourceText": "Fanice Sachet ₦700",
+          "description": "",
+          "price": 700,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Go Slo (320ml)",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "₦6,800",
+          "sourceText": "Go Slo (320ml) ₦6,800",
+          "description": "",
+          "price": 6800,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "320ml"
+        },
+        {
+          "name": "Go Slo (460ml)",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "₦8,000",
+          "sourceText": "Go Slo (460ml) ₦8,000",
+          "description": "",
+          "price": 8000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "460ml"
+        },
+        {
+          "name": "Coldstone",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "₦15,900",
+          "sourceText": "Coldstone ₦15,900",
+          "description": "",
+          "price": 15900,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Dairy Day Ice Cream",
+          "category": "Ice Cream",
+          "sourcePage": 14,
+          "sourcePrice": "Price not provided",
+          "sourceText": "Dairy Day Ice Cream Price not provided",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Price not provided"
+          ],
+          "portion": null
+        },
+        {
+          "name": "Chivita Citrus Mix",
+          "category": "Fruit Drinks",
+          "sourcePage": 14,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Chivita Citrus Mix ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chivita Exotic",
+          "category": "Fruit Drinks",
+          "sourcePage": 14,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Chivita Exotic ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Martinelli’s Apple Juice",
+          "category": "Fruit Drinks",
+          "sourcePage": 14,
+          "sourcePrice": "₦5,500",
+          "sourceText": "Martinelli’s Apple Juice ₦5,500",
+          "description": "",
+          "price": 5500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Martinelli’s Sparkling Cider",
+          "category": "Fruit Drinks",
+          "sourcePage": 14,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Martinelli’s Sparkling Cider ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chivita Active Zest",
+          "category": "Fruit Drinks",
+          "sourcePage": 14,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Chivita Active Zest ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Coca-Cola Plastic",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦800",
+          "sourceText": "Coca-Cola Plastic ₦800",
+          "description": "",
+          "price": 800,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Coke Can",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Coke Can ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Capri-Sun",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦800",
+          "sourceText": "Capri-Sun ₦800",
+          "description": "",
+          "price": 800,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fanta Plastic",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦800",
+          "sourceText": "Fanta Plastic ₦800",
+          "description": "",
+          "price": 800,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fanta Can",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Fanta Can ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Sprite Can",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Sprite Can ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Sprite Plastic",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦800",
+          "sourceText": "Sprite Plastic ₦800",
+          "description": "",
+          "price": 800,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Schweppes Can",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Schweppes Can ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "5 Alive Puppy",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦3,000",
+          "sourceText": "5 Alive Puppy ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "5 Alive Berry Blast",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦2,500",
+          "sourceText": "5 Alive Berry Blast ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ribena",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦1,900",
+          "sourceText": "Ribena ₦1,900",
+          "description": "",
+          "price": 1900,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Fayrouz Can",
+          "category": "Soft Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦1,000",
+          "sourceText": "Fayrouz Can ₦1,000",
+          "description": "",
+          "price": 1000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Vsmartic",
+          "category": "Yoghurt & Milk Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Vsmartic ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Tito (500ml)",
+          "category": "Yoghurt & Milk Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Tito (500ml) ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "500ml"
+        },
+        {
+          "name": "Springfield Greek Yoghurt (300ml)",
+          "category": "Yoghurt & Milk Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦4,200",
+          "sourceText": "Springfield Greek Yoghurt (300ml) ₦4,200",
+          "description": "",
+          "price": 4200,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": "300ml"
+        },
+        {
+          "name": "Furaghurt",
+          "category": "Yoghurt & Milk Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Furaghurt ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Big Peak Yoghurt",
+          "category": "Yoghurt & Milk Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Big Peak Yoghurt ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Small Peak Yoghurt",
+          "category": "Yoghurt & Milk Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦1,500",
+          "sourceText": "Small Peak Yoghurt ₦1,500",
+          "description": "",
+          "price": 1500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Vita Milk",
+          "category": "Yoghurt & Milk Drinks",
+          "sourcePage": 15,
+          "sourcePrice": "₦2,500",
+          "sourceText": "Vita Milk ₦2,500",
+          "description": "",
+          "price": 2500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Spanish Latte",
+          "category": "Coffee",
+          "sourcePage": 15,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Spanish Latte ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Iced Latte",
+          "category": "Coffee",
+          "sourcePage": 15,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Iced Latte ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Oreo Latte",
+          "category": "Coffee",
+          "sourcePage": 15,
+          "sourcePrice": "₦6,000",
+          "sourceText": "Oreo Latte ₦6,000",
+          "description": "",
+          "price": 6000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Honey Cappuccino",
+          "category": "Coffee",
+          "sourcePage": 16,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Honey Cappuccino ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Latte",
+          "category": "Coffee",
+          "sourcePage": 16,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Latte ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Black Coffee",
+          "category": "Coffee",
+          "sourcePage": 16,
+          "sourcePrice": "₦2,000",
+          "sourceText": "Black Coffee ₦2,000",
+          "description": "",
+          "price": 2000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Affogato",
+          "category": "Coffee",
+          "sourcePage": 16,
+          "sourcePrice": "₦6,000",
+          "sourceText": "Affogato ₦6,000",
+          "description": "",
+          "price": 6000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Matcha Green Tea",
+          "category": "Green Tea",
+          "sourcePage": 16,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Matcha Green Tea ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Iced Green Tea",
+          "category": "Green Tea",
+          "sourcePage": 16,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Iced Green Tea ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Strawberry Sensation",
+          "category": "Fruit Tea",
+          "sourcePage": 16,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Strawberry Sensation ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Peach & Passion",
+          "category": "Fruit Tea",
+          "sourcePage": 16,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Peach & Passion ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Pineapple Tea",
+          "category": "Fruit Tea",
+          "sourcePage": 16,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Pineapple Tea ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Arabian Tea",
+          "category": "Special Tea",
+          "sourcePage": 16,
+          "sourcePrice": "₦6,000",
+          "sourceText": "Arabian Tea ₦6,000",
+          "description": "",
+          "price": 6000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Double-Double",
+          "category": "Special Tea",
+          "sourcePage": 16,
+          "sourcePrice": "₦7,000",
+          "sourceText": "Double-Double ₦7,000",
+          "description": "",
+          "price": 7000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Strawberry Milkshake",
+          "category": "Milkshakes",
+          "sourcePage": 16,
+          "sourcePrice": "₦6,000",
+          "sourceText": "Strawberry Milkshake ₦6,000",
+          "description": "",
+          "price": 6000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chocolate Milkshake",
+          "category": "Milkshakes",
+          "sourcePage": 16,
+          "sourcePrice": "₦6,000",
+          "sourceText": "Chocolate Milkshake ₦6,000",
+          "description": "",
+          "price": 6000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Oreo Milkshake",
+          "category": "Milkshakes",
+          "sourcePage": 16,
+          "sourcePrice": "₦8,000",
+          "sourceText": "Oreo Milkshake ₦8,000",
+          "description": "",
+          "price": 8000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Classic Hot Chocolate",
+          "category": "Hot Chocolate",
+          "sourcePage": 16,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Classic Hot Chocolate ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Mocha Hot Chocolate",
+          "category": "Hot Chocolate",
+          "sourcePage": 16,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Mocha Hot Chocolate ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Gourmet Hot Chocolate",
+          "category": "Hot Chocolate",
+          "sourcePage": 17,
+          "sourcePrice": "₦6,000",
+          "sourceText": "Gourmet Hot Chocolate ₦6,000",
+          "description": "",
+          "price": 6000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Frozen Hot Chocolate",
+          "category": "Hot Chocolate",
+          "sourcePage": 17,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Frozen Hot Chocolate ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Coconut Boba Tea",
+          "category": "Boba Tea",
+          "sourcePage": 17,
+          "sourcePrice": "₦7,000",
+          "sourceText": "Coconut Boba Tea ₦7,000",
+          "description": "",
+          "price": 7000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Lotus Boba Tea",
+          "category": "Boba Tea",
+          "sourcePage": 17,
+          "sourcePrice": "₦7,000",
+          "sourceText": "Lotus Boba Tea ₦7,000",
+          "description": "",
+          "price": 7000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Nutella Boba Tea",
+          "category": "Boba Tea",
+          "sourcePage": 17,
+          "sourcePrice": "₦7,000",
+          "sourceText": "Nutella Boba Tea ₦7,000",
+          "description": "",
+          "price": 7000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Strawberry Boba Tea",
+          "category": "Boba Tea",
+          "sourcePage": 17,
+          "sourcePrice": "₦7,000",
+          "sourceText": "Strawberry Boba Tea ₦7,000",
+          "description": "",
+          "price": 7000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Oreo Boba Tea",
+          "category": "Boba Tea",
+          "sourcePage": 17,
+          "sourcePrice": "₦8,000",
+          "sourceText": "Oreo Boba Tea ₦8,000",
+          "description": "",
+          "price": 8000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Matcha Boba Tea",
+          "category": "Boba Tea",
+          "sourcePage": 17,
+          "sourcePrice": "₦8,000",
+          "sourceText": "Matcha Boba Tea ₦8,000",
+          "description": "",
+          "price": 8000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Taro Boba Tea",
+          "category": "Boba Tea",
+          "sourcePage": 17,
+          "sourcePrice": "₦8,000",
+          "sourceText": "Taro Boba Tea ₦8,000",
+          "description": "",
+          "price": 8000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Side Chick",
+          "category": "Shawarma",
+          "sourcePage": 17,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Side Chick ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Super Saver",
+          "category": "Shawarma",
+          "sourcePage": 17,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Super Saver ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        }
+      ],
+      "notes": [
+        "Empty categories in supplied list: Combo Deals, Jroyal Juice, Available Parfait, Popcorn, Waffles and Corndogs. Not published",
+        "as priced items."
+      ],
+      "pages": [
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "expectedProducts": 84,
+      "expectedCategories": 18,
+      "reviewReasons": [],
+      "emptyCategories": [
+        "Combo Deals",
+        "Jroyal Juice",
+        "Available Parfait",
+        "Popcorn",
+        "Waffles",
+        "Corndogs"
+      ]
+    },
+    {
+      "name": "Mama Joy Restaurant",
+      "categories": [
+        "Rice Dishes",
+        "Local & Traditional Dishes",
+        "Soups & Swallow",
+        "Proteins",
+        "Pasta & Other Dishes",
+        "Barbecue",
+        "Roasted Plantain"
+      ],
+      "products": [
+        {
+          "name": "Jollof Rice",
+          "category": "Rice Dishes",
+          "sourcePage": 18,
+          "sourcePrice": "₦3,900",
+          "sourceText": "Jollof Rice ₦3,900",
+          "description": "",
+          "price": 3900,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chinese Rice",
+          "category": "Rice Dishes",
+          "sourcePage": 18,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Chinese Rice ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ofada Rice",
+          "category": "Rice Dishes",
+          "sourcePage": 18,
+          "sourcePrice": "₦5,000",
+          "sourceText": "Ofada Rice ₦5,000",
+          "description": "",
+          "price": 5000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Akpu",
+          "category": "Local & Traditional Dishes",
+          "sourcePage": 18,
+          "sourcePrice": "₦3,700",
+          "sourceText": "Akpu ₦3,700",
+          "description": "",
+          "price": 3700,
+          "variations": [],
+          "reviewReasons": [
+            "Source restaurant note requests confirmation"
+          ],
+          "portion": null
+        },
+        {
+          "name": "Achicha",
+          "category": "Local & Traditional Dishes",
+          "sourcePage": 18,
+          "sourcePrice": "₦2,700",
+          "sourceText": "Achicha ₦2,700",
+          "description": "",
+          "price": 2700,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Ukwa",
+          "category": "Local & Traditional Dishes",
+          "sourcePage": 18,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Ukwa ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Abacha",
+          "category": "Local & Traditional Dishes",
+          "sourcePage": 18,
+          "sourcePrice": "₦3,700",
+          "sourceText": "Abacha ₦3,700",
+          "description": "",
+          "price": 3700,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Nkwobi",
+          "category": "Local & Traditional Dishes",
+          "sourcePage": 18,
+          "sourcePrice": "₦10,000",
+          "sourceText": "Nkwobi ₦10,000",
+          "description": "",
+          "price": 10000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "White Soup",
+          "category": "Soups & Swallow",
+          "sourcePage": 18,
+          "sourcePrice": "₦4,000",
+          "sourceText": "White Soup ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Vegetable Soup",
+          "category": "Soups & Swallow",
+          "sourcePage": 18,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Vegetable Soup ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Pepper Soup",
+          "category": "Soups & Swallow",
+          "sourcePage": 18,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Pepper Soup ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Swallow",
+          "category": "Soups & Swallow",
+          "sourcePage": 18,
+          "sourcePrice": "₦500",
+          "sourceText": "Swallow ₦500",
+          "description": "",
+          "price": 500,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Meat",
+          "category": "Proteins",
+          "sourcePage": 18,
+          "sourcePrice": "₦700",
+          "sourceText": "Meat ₦700",
+          "description": "",
+          "price": 700,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Chicken",
+          "category": "Proteins",
+          "sourcePage": 18,
+          "sourcePrice": "600 / 4,000 / 5,000 (verify)",
+          "sourceText": "Chicken 600 / 4,000 / 5,000 (verify)",
+          "description": "",
+          "price": null,
+          "variations": [
+            {
+              "label": "Option 1",
+              "price": 600,
+              "available": true
+            },
+            {
+              "label": "Option 2",
+              "price": 4000,
+              "available": true
+            },
+            {
+              "label": "Option 3",
+              "price": 5000,
+              "available": true
+            }
+          ],
+          "reviewReasons": [
+            "Confirm unnamed portion options and listed prices",
+            "Source explicitly requests confirmation"
+          ],
+          "portion": null
+        },
+        {
+          "name": "Fish",
+          "category": "Proteins",
+          "sourcePage": 18,
+          "sourcePrice": "₦3,700",
+          "sourceText": "Fish ₦3,700",
+          "description": "",
+          "price": 3700,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Pasta",
+          "category": "Pasta & Other Dishes",
+          "sourcePage": 19,
+          "sourcePrice": "₦3,000",
+          "sourceText": "Pasta ₦3,000",
+          "description": "",
+          "price": 3000,
+          "variations": [],
+          "reviewReasons": [],
+          "portion": null
+        },
+        {
+          "name": "Sauce (listed as Source)",
+          "category": "Pasta & Other Dishes",
+          "sourcePage": 19,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Sauce (listed as Source) ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm sauce name and type"
+          ],
+          "portion": "listed as Source"
+        },
+        {
+          "name": "Cat Dish (verify name)",
+          "category": "Pasta & Other Dishes",
+          "sourcePage": 19,
+          "sourcePrice": "₦3,700",
+          "sourceText": "Cat Dish (verify name) ₦3,700",
+          "description": "",
+          "price": 3700,
+          "variations": [],
+          "reviewReasons": [
+            "Source explicitly requests confirmation"
+          ],
+          "portion": "verify name"
+        },
+        {
+          "name": "Barbecue Head",
+          "category": "Barbecue",
+          "sourcePage": 19,
+          "sourcePrice": "₦4,000",
+          "sourceText": "Barbecue Head ₦4,000",
+          "description": "",
+          "price": 4000,
+          "variations": [],
+          "reviewReasons": [
+            "Source restaurant note requests confirmation"
+          ],
+          "portion": null
+        },
+        {
+          "name": "Barbecue Middle",
+          "category": "Barbecue",
+          "sourcePage": 19,
+          "sourcePrice": "₦3,500",
+          "sourceText": "Barbecue Middle ₦3,500",
+          "description": "",
+          "price": 3500,
+          "variations": [],
+          "reviewReasons": [
+            "Source restaurant note requests confirmation"
+          ],
+          "portion": null
+        },
+        {
+          "name": "Full Barbecue",
+          "category": "Barbecue",
+          "sourcePage": 19,
+          "sourcePrice": "15,000–17,000",
+          "sourceText": "Full Barbecue 15,000–17,000",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm exact price/portion within the listed range",
+            "Source restaurant note requests confirmation"
+          ],
+          "priceRange": [
+            15000,
+            17000
+          ],
+          "portion": null
+        },
+        {
+          "name": "Roasted Plantain",
+          "category": "Roasted Plantain",
+          "sourcePage": 19,
+          "sourcePrice": "4,200–5,000",
+          "sourceText": "Roasted Plantain 4,200–5,000",
+          "description": "",
+          "price": null,
+          "variations": [],
+          "reviewReasons": [
+            "Confirm exact price/portion within the listed range",
+            "Source restaurant note requests confirmation"
+          ],
+          "priceRange": [
+            4200,
+            5000
+          ],
+          "portion": null
+        }
+      ],
+      "notes": [
+        "Confirm Akpu inclusion, chicken prices, Cat Dish name, barbecue portions, roasted plantain sizes and sauce type."
+      ],
+      "pages": [
+        18,
+        19
+      ],
+      "expectedProducts": 22,
+      "expectedCategories": 7,
+      "reviewReasons": []
+    }
+  ]
+}
