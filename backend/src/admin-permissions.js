@@ -277,6 +277,13 @@ export const actionPermissions = {
   "finance-v2/bank-approve": ["finance.banks.manage"],
   "finance-v2/company-compensation": ["finance.compensation.manage"],
   "finance-v2/budget-reconcile": ["finance.cash.reconcile"],
+  "finance-v2/shopping-finance": ["finance.cash.reconcile"],
+  "finance-v2/unpaid-taxi-writeoff": ["taxi.disputes.resolve"],
+  "finance-v2/shopping-receipt": ["finance.cash.reconcile"],
+  "finance-v2/service-arrival-exception": [
+    "taxi.disputes.resolve",
+    "delivery.disputes.resolve",
+  ],
   "finance-v2/dispute-resolve": ["finance.refunds.approve"],
   "finance-v2/evidence-upload": ["finance.withdrawals.review", "finance.refunds.approve"],
   "finance-v2/evidence-read": ["finance.withdrawals.review", "finance.refunds.approve"],

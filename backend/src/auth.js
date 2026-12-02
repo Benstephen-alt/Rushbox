@@ -341,6 +341,16 @@ export function createAuthentication(
           : null;
         return user?.role === mode ? user : null;
       }),
+    mobileBiometricLogin: (token) =>
+      mobileSessions.biometricLogin(token, (id, mode) => {
+        const account = accounts.find((item) => item.id === id);
+        const user = accountAllowed(account)
+          ? resolveUser(publicUser(account), mode)
+          : null;
+        return user?.role === mode ? user : null;
+      }),
+    mobileRevokeInstallation: (token) => mobileSessions?.revokeInstallation(token),
+    mobileRevokeBiometric: (token) => mobileSessions?.revokeBiometric(token),
     activateAdministrator: (payload) => {
       const operation = registrationQueue.then(async () => {
         const phone = normalizePhone(payload.phone),

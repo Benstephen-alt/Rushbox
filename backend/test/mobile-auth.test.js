@@ -112,3 +112,62 @@ test("native bearer extraction never falls back to a cookie for malformed author
   );
   assert.equal(tokenFromRequest({ headers: { cookie: "rushbox_session=web" } }), "web");
 });
+
+test("biometric family rotates separately from active access and has an absolute expiry", (t) => {
+  const f = fixture();
+  t.after(() => f.store.close());
+  const normal = f.login();
+  const protectedCredential = f.login(device + "_bio");
+  assert.ok(f.auth.userForToken(normal.accessToken));
+  f.advance(1000);
+  const first = f.auth.mobileBiometricLogin(protectedCredential.refreshToken);
+  assert.equal(first.refreshExpiresAt, protectedCredential.refreshExpiresAt);
+  assert.equal(first.user.id, "customer-1");
+  assert.equal(f.auth.userForToken(normal.accessToken), null);
+  const active = f.auth.mobileRefresh(first.refreshToken);
+  assert.ok(f.auth.userForToken(active.accessToken));
+  assert.doesNotThrow(() => f.auth.mobileBiometricLogin(first.biometricRefreshToken));
+  assert.throws(() => f.auth.mobileBiometricLogin(active.refreshToken), { status: 401 });
+  f.advance(31 * 24 * 60 * 60 * 1000);
+  assert.throws(() => f.auth.mobileBiometricLogin(first.biometricRefreshToken), {
+    status: 401,
+  });
+});
+
+test("biometric replay, suspension and account security revocation cannot restore a dashboard", (t) => {
+  for (const reason of ["replay", "suspension", "recovery"]) {
+    const f = fixture();
+    t.after(() => f.store.close());
+    const enrolled = f.login(device + "_bio");
+    const next = f.auth.mobileBiometricLogin(enrolled.refreshToken);
+    if (reason === "replay")
+      assert.throws(() => f.auth.mobileBiometricLogin(enrolled.refreshToken), {
+        status: 401,
+      });
+    if (reason === "suspension") f.suspend();
+    if (reason === "recovery") f.auth.revokeUser("customer-1");
+    assert.throws(() => f.auth.mobileBiometricLogin(next.biometricRefreshToken), {
+      status: 401,
+    });
+  }
+});
+
+test("biometric disable and full installation logout are scoped to the current device", (t) => {
+  const f = fixture();
+  t.after(() => f.store.close());
+  const normal = f.login();
+  const enrolled = f.login(device + "_bio");
+  const other = f.login("other_installation_0001_bio");
+  f.auth.mobileRevokeBiometric(normal.accessToken);
+  assert.throws(() => f.auth.mobileBiometricLogin(enrolled.refreshToken), {
+    status: 401,
+  });
+  assert.ok(f.auth.userForToken(normal.accessToken));
+  const reenrolled = f.login(device + "_bio");
+  f.auth.mobileRevokeInstallation(normal.refreshToken);
+  assert.equal(f.auth.userForToken(normal.accessToken), null);
+  assert.throws(() => f.auth.mobileBiometricLogin(reenrolled.refreshToken), {
+    status: 401,
+  });
+  assert.doesNotThrow(() => f.auth.mobileBiometricLogin(other.refreshToken));
+});

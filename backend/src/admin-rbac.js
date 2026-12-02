@@ -203,6 +203,12 @@ export class AdminRbac {
         );
   }
   validateOperation(session, action, body) {
+    if (action === "finance-v2/unpaid-taxi-writeoff")
+      this.requireAll(session, ["taxi.disputes.resolve", "finance.cash.reconcile"]);
+    if (action === "finance-v2/service-arrival-exception")
+      this.requireAll(session, [
+        body.service === "taxi" ? "taxi.disputes.resolve" : "delivery.disputes.resolve",
+      ]);
     if (this.isSuper(session)) return;
     const context = this.context;
     if (!context) return;
@@ -494,6 +500,14 @@ export class AdminRbac {
       )
         delete result.treasury;
       const balances = result.trialBalance || [];
+      if (result.unpaidJourneys)
+        result.unpaidJourneys = result.unpaidJourneys.filter(
+          (row) =>
+            has("finance.payments.view") ||
+            (row.service === "taxi"
+              ? has("taxi.view", "taxi.active.view")
+              : has("delivery.packages.view")),
+        );
       result.authorizedBalances = balances
         .filter((row) =>
           row.kind.startsWith("DRIVER_")
@@ -558,6 +572,15 @@ export class AdminRbac {
         cash: ["finance.cash.reconcile", "finance.reconciliation.view"],
         allocations: ["finance.revenue.view", "finance.ledger.view"],
         budgets: ["finance.cash.reconcile"],
+        unpaidJourneys: [
+          "taxi.view",
+          "taxi.active.view",
+          "delivery.packages.view",
+          "finance.payments.view",
+        ],
+        shoppingExpenses: ["finance.cash.reconcile"],
+        shoppingRequests: ["finance.cash.reconcile"],
+        shoppingDisbursements: ["finance.cash.reconcile"],
         evidence: ["finance.withdrawals.review", "finance.refunds.approve"],
         audit: ["finance.ledger.view"],
         summary: ["finance.revenue.view", "analytics.financial.view"],

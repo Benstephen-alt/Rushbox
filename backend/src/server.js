@@ -1,3 +1,4 @@
+import { ErrandBudgets } from "./errand-budgets.js";
 import { PaystackTreasury } from "./paystack-treasury.js";
 import { RuntimeDocuments } from "./runtime-documents.js";
 import { AccountCredentials } from "./account-credentials.js";
@@ -30,6 +31,7 @@ import { publicError } from "./http-errors.js";
 import { clientInfo, trustProxyMode } from "./client-address.js";
 import { PackageEngine } from "./package-engine.js";
 import { createPackageApi } from "./package-api.js";
+import { createErrandVoiceNotes } from "./errand-voice-notes.js";
 import { packageClosed } from "./package-rules.js";
 import http from "node:http";
 import https from "node:https";
@@ -93,6 +95,11 @@ if (
 const rideStore = new RideStore(fileURLToPath(new URL("rides.sqlite", dataDirectory)));
 const runtimeDocuments = new RuntimeDocuments(rideStore, dataDirectory);
 let state;
+// Reads the live delivery state lazily, so voice notes always see current errands.
+const errandVoiceNotes = createErrandVoiceNotes(
+  rideStore.database,
+  () => state?.orders || [],
+);
 try {
   state = await runtimeDocuments.read("state");
 } catch (error) {
@@ -133,6 +140,12 @@ const payments = new PaymentEngine(rideStore, {
       throw paymentError("Booking details are required");
     if (["taxi", "package"].includes(service)) {
       const engine = service === "taxi" ? rideEngine : packageEngine;
+      if (payload.serviceBookingId) return servicePayments.quote(user, service, payload);
+      if (!payload.balanceFor)
+        throw paymentError(
+          "Payment is available only after verified journey arrival",
+          409,
+        );
       if (payload.balanceFor) {
         const booking = (
           service === "taxi" ? rideStore.read().rides : rideStore.read().packages
@@ -184,12 +197,27 @@ const payments = new PaymentEngine(rideStore, {
             : quote.financeSnapshot,
       };
     }
+    if (service === "errand" && !finance.active())
+      throw paymentError(
+        "Errand checkout requires published financial pricing and wallet reservations",
+        409,
+      );
     if (!["food", "errand"].includes(service) || payload.type !== service)
       throw paymentError("Choose a supported service");
     if (finance.active()) {
       const quote = finance.orderQuoteOwned(user, payload);
+      if (service === "errand" && quote.snapshot.budgetWorkflowVersion !== 2)
+        throw paymentError(
+          "Review a current quote including the shopping budget before paying for this errand",
+          409,
+        );
       return {
-        amount: quote.snapshot.totalKobo / 100,
+        amount:
+          (quote.snapshot.totalKobo +
+            (quote.snapshot.budgetWorkflowVersion === 2
+              ? quote.snapshot.purchaseBudgetKobo
+              : 0)) /
+          100,
         breakdown: quote.display,
         payload: structuredClone(payload),
         snapshot: structuredClone(quote),
@@ -245,6 +273,12 @@ function recoverPaymentOrders(next) {
   }
 }
 recoverPaymentOrders(state);
+// Re-apply committed payment orders whose state save failed. This scans the whole
+// outbox, so it runs once a minute in the write queue, not on every app refresh.
+setInterval(
+  () => void enqueue(async () => recoverPaymentOrders(state)).catch(() => {}),
+  60000,
+).unref();
 const partnerAttempts = new Map();
 function limitPartnerRequests(user, kind) {
   const key = `${user.id}:${kind}`;
@@ -435,9 +469,71 @@ payments.commit = financialCommit;
 rideEngine.commit = financialCommit;
 packageEngine.commit = financialCommit;
 
+const servicePayments = new ServicePaymentWorkflow({
+  store: rideStore,
+  payments,
+  finance,
+  rides: rideEngine,
+  packages: packageEngine,
+  notify: (customerId, id, message, service, bookingId) => {
+    if (!finance.get("serviceNotifications", id))
+      finance.save("serviceNotifications", {
+        id,
+        customerId,
+        message,
+        service,
+        bookingId,
+        createdAt: Date.now(),
+      });
+    void enqueue(async () => {
+      const saved = finance.get("serviceNotifications", id);
+      if (!saved || saved.deliveredAt) return;
+      const next = structuredClone(state);
+      if (!next.notifications.some((row) => row.id === id)) {
+        next.notifications.push({
+          id,
+          customerId,
+          title: "RushBox journey",
+          message,
+          service,
+          bookingId,
+          createdAt: new Date().toISOString(),
+          read: false,
+        });
+        await persistDeliveryState(next);
+        state.notifications = next.notifications;
+        broadcastUpdate();
+      }
+      finance.save("serviceNotifications", { ...saved, deliveredAt: Date.now() });
+    }).catch(() => {});
+  },
+});
+new ErrandBudgets(finance, {
+  getOrders: () => state.orders,
+  notify: servicePayments.notify,
+});
+finance.servicePayments = servicePayments;
+setInterval(() => {
+  for (const row of finance
+    .list("serviceNotifications")
+    .filter((row) => !row.deliveredAt)
+    .slice(0, 50))
+    servicePayments.notify(
+      row.customerId,
+      row.id,
+      row.message,
+      row.service,
+      row.bookingId,
+    );
+}, 5000).unref();
+payments.paymentEligibility = (user, service, payload) => {
+  if (["taxi", "package"].includes(service) && !payload?.balanceFor)
+    servicePayments.eligible(user, service, payload?.serviceBookingId);
+};
 const checkouts = new WalletCheckouts(payments, {
   refreshQuote: async (user, checkout) => {
     const payload = { ...checkout.payload };
+    if (payload.serviceBookingId) return payload;
     if (["taxi", "package"].includes(checkout.service) && !payload.balanceFor) {
       const engine = checkout.service === "taxi" ? rideEngine : packageEngine;
       const quote = await engine.quote(user, {
@@ -465,6 +561,8 @@ const checkouts = new WalletCheckouts(payments, {
     return payload;
   },
   validate: async (user, checkout) => {
+    if (checkout.payload.serviceBookingId)
+      servicePayments.eligible(user, checkout.service, checkout.payload.serviceBookingId);
     if (["taxi", "package"].includes(checkout.service) && checkout.snapshot) {
       const engine = checkout.service === "taxi" ? rideEngine : packageEngine;
       if (!engine.quotes.has(checkout.payload.quoteId))
@@ -486,6 +584,14 @@ const checkouts = new WalletCheckouts(payments, {
     }
   },
   findBooking: async (user, checkout, payment) => {
+    if (checkout.payload.serviceBookingId) {
+      const row = servicePayments.booking(
+        rideStore.read(),
+        checkout.service,
+        checkout.payload.serviceBookingId,
+      );
+      return row.customerId === user.id && row.paymentId === payment.id ? row : null;
+    }
     if (checkout.payload.balanceFor && payment.orderId) return { id: payment.orderId };
     if (checkout.service === "taxi")
       return rideStore
@@ -507,6 +613,11 @@ const checkouts = new WalletCheckouts(payments, {
     );
   },
   confirm: async (user, checkout, payment) => {
+    if (checkout.payload.serviceBookingId) {
+      const result = await servicePayments.confirm(user, checkout, payment);
+      broadcastUpdate();
+      return result;
+    }
     const payload = {
       ...checkout.payload,
       paymentMethod: "wallet",
@@ -1063,6 +1174,25 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
       });
       return response.end(photo.content);
     }
+    if (
+      request.url?.startsWith("/api/errands/voice-notes/") &&
+      request.method === "GET"
+    ) {
+      if (!user) return sendJson(401, { error: "Please log in" });
+      const note = errandVoiceNotes.read(
+        user,
+        request.url.slice("/api/errands/voice-notes/".length),
+      );
+      if (!note) return sendJson(404, { error: "Voice note not found" });
+      response.writeHead(200, {
+        "Content-Type": note.mime,
+        "Content-Length": note.content.length,
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+      });
+      return response.end(note.content);
+    }
     if (request.url === "/api/rides" && request.method === "GET") {
       if (!user) return sendJson(401, { error: "Please log in" });
       return sendJson(200, {
@@ -1147,9 +1277,13 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
           bodyBytes >
           (["/api/partners/upload", "/api/partners/profile"].includes(request.url)
             ? 4200000
-            : request.url === "/api/packages/photo"
-              ? 1500000
-              : 20000)
+            : request.url === "/api/errands/budget/receipt"
+              ? 7100000
+              : request.url === "/api/packages/photo"
+                ? 1500000
+                : request.url === "/api/errands/voice-note"
+                  ? 1400000
+                  : 20000)
         ) {
           return sendJson(413, { error: "Request too large" });
         }
@@ -1229,9 +1363,44 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
           return sendJson(403, { error: "Mobile authentication requires HTTPS" });
         // Native clients omit Origin. Browser callers retain the same-origin guard above.
         const operation = request.url.slice("/api/mobile/auth/".length);
+        if (operation === "biometric-capabilities") {
+          if (!authentication.userForToken(token))
+            return sendJson(401, { error: "Please sign in again" });
+          return sendJson(200, {
+            version: 1,
+            deviceScoped: true,
+            absoluteExpiryDays: 30,
+          });
+        }
         if (operation === "refresh") {
           limitPartnerRequests({ id: "mobile-refresh:" + client.ip }, "refresh");
           return sendJson(200, authentication.mobileRefresh(body.refreshToken));
+        }
+        if (operation === "biometric-login") {
+          limitPartnerRequests({ id: "mobile-refresh:" + client.ip }, "refresh");
+          const result = authentication.mobileBiometricLogin(body.refreshToken);
+          adminApi.mobileSecurityEvent(result.user.id, "MOBILE_BIOMETRIC_LOGIN");
+          return sendJson(200, result);
+        }
+        if (operation === "remove-device") {
+          if (!authentication.userForToken(token))
+            return sendJson(401, { error: "Please sign in again" });
+          adminApi.mobileSecurityEvent(
+            authentication.userForToken(token).id,
+            "MOBILE_DEVICE_REMOVED",
+          );
+          authentication.mobileRevokeInstallation(token);
+          return sendJson(200, { success: true });
+        }
+        if (operation === "biometric-disable") {
+          if (!authentication.userForToken(token))
+            return sendJson(401, { error: "Please sign in again" });
+          authentication.mobileRevokeBiometric(token);
+          adminApi.mobileSecurityEvent(
+            authentication.userForToken(token).id,
+            "MOBILE_BIOMETRIC_DISABLED",
+          );
+          return sendJson(200, { success: true });
         }
         if (["login", "signup"].includes(operation)) {
           if (
@@ -1254,6 +1423,8 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
           }
         }
         if (operation === "logout") {
+          authentication.mobileRevokeInstallation(body.refreshToken);
+          authentication.mobileRevokeInstallation(token);
           // Refresh-based logout also works after the short-lived access token expires.
           if (
             typeof body.refreshToken === "string" &&
@@ -1538,6 +1709,29 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
       if (request.url.startsWith("/api/errands/")) {
         const operation = request.url.slice("/api/errands/".length);
         limitPartnerRequests(user, "errand-" + operation);
+        if (operation.startsWith("budget/")) {
+          const result = await financialCommit(() => {
+            if (!authentication.userForToken(token))
+              throw paymentError("Session expired", 401);
+            if (operation === "budget/view")
+              return finance.errandBudgets.view(user, body.id);
+            if (operation === "budget/receipt")
+              return finance.errandBudgets.receipt(user, body);
+            if (operation === "budget/read-receipt")
+              return finance.errandBudgets.readReceipt(user, body.id);
+            if (operation === "budget/update")
+              return finance.errandBudgets.riderWrite(user, body);
+            if (operation === "budget/approve")
+              return finance.errandBudgets.approveAdditional(user, body);
+            throw paymentError("Shopping operation not found", 404);
+          });
+          broadcastUpdate();
+          return sendJson(200, result);
+        }
+        if (operation === "voice-note")
+          return sendJson(201, errandVoiceNotes.upload(user, body));
+        if (operation === "voice-note/delete")
+          return sendJson(200, errandVoiceNotes.remove(user, body));
         if (operation === "route")
           return sendJson(200, { route: await errandRoute(state, user, body) });
         if (operation === "tracking")
@@ -1546,7 +1740,20 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
           const current = authentication.userForToken(token);
           if (!current) throw new Error("Session expired");
           const next = structuredClone(state);
-          const result = changeCustomerErrand(next, current, operation, body);
+          recoverPaymentOrders(next);
+          const result = rideStore.transaction((financial) => {
+            const result = changeCustomerErrand(next, current, operation, body);
+            finance.syncBookings(financial, next);
+            for (const order of next.orders.filter(
+              (row) => row.paymentId && row.financeSnapshot,
+            ))
+              rideStore.database
+                .prepare(
+                  "INSERT INTO payment_order_outbox VALUES(?,?,?) ON CONFLICT(payment_id) DO UPDATE SET document=excluded.document",
+                )
+                .run(order.paymentId, order.id, JSON.stringify(order));
+            return result;
+          });
           await persistDeliveryState(next);
           state = next;
           broadcastUpdate();
@@ -1706,6 +1913,10 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
           throw new Error("Session or permissions changed. Please log in again.");
         }
         const payload = action === "create" ? { ...body, customerId: user.id } : body;
+        if (["assign", "reassign-delivery", "advance"].includes(action))
+          finance.requireFulfillmentPayment(
+            nextState.orders.find((row) => row.id === payload.id),
+          );
         if (
           action === "approve" &&
           nextState.drivers.find((driver) => driver.id === payload.id)?.userId
@@ -1749,7 +1960,9 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
         }
         if (
           action === "create" &&
-          (payload.requiresPayment || payments.config.walletFirst) &&
+          (payload.requiresPayment ||
+            payments.config.walletFirst ||
+            ["food", "errand"].includes(payload.type)) &&
           !payload.paymentIntentId
         )
           throw paymentError(
@@ -1783,7 +1996,25 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
               409,
             );
         }
+        // An errand voice note must belong to this customer and not to another
+        // errand; it is linked only once the order exists.
+        const voiceNoteMs =
+          action === "create" && payload.type === "errand" && payload.voiceNoteId
+            ? errandVoiceNotes.assertClaimable(
+                user,
+                payload.voiceNoteId,
+                nextState.orders.find(
+                  (order) =>
+                    order.requestId === payload.requestId && order.customerId === user.id,
+                )?.id ?? null,
+              )
+            : null;
         const result = command(nextState, action, payload, { quote: financialQuote });
+        if (action === "create" && result?.type === "errand" && payload.voiceNoteId) {
+          result.voiceNoteId = payload.voiceNoteId;
+          result.voiceNoteMs = voiceNoteMs;
+          errandVoiceNotes.attach(payload.voiceNoteId, result.id);
+        }
         if (prepaid)
           rideStore.transaction(() => {
             payments.bind(
@@ -2070,3 +2301,4 @@ server.listen(port, host, () => {
     );
   }
 });
+import { ServicePaymentWorkflow } from "./service-payment-workflow.js";

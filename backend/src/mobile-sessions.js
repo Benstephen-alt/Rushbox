@@ -16,7 +16,12 @@ export class MobileSessions {
     this.now = now;
   }
 
-  issue(userId, deviceId, mode = "customer") {
+  issue(
+    userId,
+    deviceId,
+    mode = "customer",
+    absoluteExpiry = this.now() + refreshLifetime,
+  ) {
     if (typeof deviceId !== "string" || !/^[a-zA-Z0-9_-]{16,100}$/.test(deviceId))
       throw Object.assign(new Error("A valid installation ID is required"), {
         status: 400,
@@ -35,7 +40,7 @@ export class MobileSessions {
         user_id: userId,
         device_id: deviceId,
         mode,
-        expires_at: this.now() + refreshLifetime,
+        expires_at: Math.min(this.now() + refreshLifetime, absoluteExpiry),
       };
       this.database
         .prepare("INSERT INTO mobile_sessions VALUES (?, ?, ?, ?, ?, NULL)")
@@ -90,7 +95,8 @@ export class MobileSessions {
       const row = this.lookup(token, "refresh");
       if (!row || row.revoked_at !== null || row.expires_at <= this.now()) return null;
       if (row.consumed_at !== null || !resolve(row.user_id, row.mode)) {
-        this.revokeId(row.id);
+        if (row.device_id.endsWith("_bio")) this.revokeInstallation(token);
+        else this.revokeId(row.id);
         return null;
       }
       this.database
@@ -125,6 +131,45 @@ export class MobileSessions {
   revoke(token) {
     const row = this.lookup(token, "access") || this.lookup(token, "refresh");
     if (row) this.revokeId(row.id);
+  }
+
+  // Biometric credentials use a separate, finite session family. Its refresh
+  // secret is never needed for ordinary in-app access-token rotation.
+  biometricLogin(token, resolve) {
+    const row = this.lookup(token, "refresh");
+    if (!row?.device_id.endsWith("_bio")) throw unauthorized();
+    const rotated = this.refresh(token, resolve);
+    const current = this.issue(
+      row.user_id,
+      row.device_id.slice(0, -4),
+      row.mode,
+      row.expires_at,
+    );
+    return {
+      ...current,
+      user: rotated.user,
+      biometricRefreshToken: rotated.refreshToken,
+      biometricExpiresAt: rotated.refreshExpiresAt,
+    };
+  }
+
+  revokeInstallation(token) {
+    const row = this.lookup(token, "access") || this.lookup(token, "refresh");
+    if (!row) return;
+    const installation = row.device_id.replace(/_bio$/, "");
+    this.database
+      .prepare(
+        "UPDATE mobile_sessions SET revoked_at=? WHERE user_id=? AND device_id IN (?, ?)",
+      )
+      .run(this.now(), row.user_id, installation, installation + "_bio");
+  }
+
+  revokeBiometric(token) {
+    const row = this.session(token);
+    if (!row) throw unauthorized();
+    this.database
+      .prepare("UPDATE mobile_sessions SET revoked_at=? WHERE user_id=? AND device_id=?")
+      .run(this.now(), row.user_id, row.device_id.replace(/_bio$/, "") + "_bio");
   }
 
   prune() {

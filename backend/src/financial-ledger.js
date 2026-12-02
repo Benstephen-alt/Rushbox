@@ -47,6 +47,7 @@ const accountTypes = {
   RESTAURANT_AVAILABLE: ["CREDIT", true],
   BOOKING_ESCROW: ["CREDIT", true],
   ERRAND_BUDGET: ["CREDIT", true],
+  ERRAND_ADVANCE: ["DEBIT", true],
   WITHDRAWAL_RESERVED: ["CREDIT", true],
   REFUND_PAYABLE: ["CREDIT", true],
   SUBSCRIPTION_RECEIVABLE: ["DEBIT", true],

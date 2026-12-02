@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { kobo, nairaToKobo, canonical } from "./financial-ledger.js";
 import { paymentError } from "./payments.js";
+const quotedTotal = (priced) =>
+  priced.financialSnapshot?.budgetWorkflowVersion === 2
+    ? nairaToKobo(priced.amount)
+    : (priced.financialSnapshot?.totalKobo ?? nairaToKobo(priced.amount));
 
 export function fundingBreakdown(totalKobo, availableKobo, providerMinimumKobo = 0) {
   kobo(totalKobo, { positive: true });
@@ -138,6 +142,10 @@ export class WalletCheckouts {
     if (!/^[A-Za-z0-9_-]{16,100}$/.test(requestId))
       throw paymentError("Use a stable checkout request ID");
     const identity = canonical({ service: body.service, payload: body.payload });
+    if (body.payload.serviceBookingId) {
+      const existing=this.all().find(row=>row.customerId===user.id && row.service===body.service && row.payload.serviceBookingId===body.payload.serviceBookingId && row.status!=="REFUNDED");
+      if(existing) return this.visible(existing);
+    }
     const previous = this.all().find(
       (row) => row.customerId === user.id && row.requestId === requestId,
     );
@@ -150,7 +158,7 @@ export class WalletCheckouts {
       return this.visible(previous);
     }
     const priced = await this.payments.quote(user, body.service, body.payload);
-    const totalKobo = priced.financialSnapshot?.totalKobo ?? nairaToKobo(priced.amount);
+    const totalKobo = quotedTotal(priced);
     const available = this.payments.availableKobo(this.payments.store.read(), user.id);
     const row = {
       id: randomUUID(),
@@ -190,7 +198,7 @@ export class WalletCheckouts {
       throw paymentError("This checkout cannot be repriced", 409);
     const payload = await this.refreshQuote(user, row);
     const priced = await this.payments.quote(user, row.service, payload);
-    const totalKobo = priced.financialSnapshot?.totalKobo ?? nairaToKobo(priced.amount);
+    const totalKobo = quotedTotal(priced);
     return this.payments.commit(() => {
       const current = this.owned(user, id);
       if (current.status === "COMPLETING" || current.paymentId)
@@ -347,10 +355,7 @@ export class WalletCheckouts {
         );
       await this.validate(user, row);
       const priced = await this.payments.quote(user, row.service, row.payload);
-      if (
-        (priced.financialSnapshot?.totalKobo ?? nairaToKobo(priced.amount)) !==
-        row.totalKobo
-      )
+      if (quotedTotal(priced) !== row.totalKobo)
         throw paymentError(
           "The checkout price changed. Review the new amount before paying.",
           409,

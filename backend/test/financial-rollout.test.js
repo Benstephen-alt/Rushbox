@@ -1,3 +1,4 @@
+import { ErrandBudgets } from "../src/errand-budgets.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, scryptSync } from "node:crypto";
@@ -81,6 +82,7 @@ function setup(t, activate = true) {
     payments,
     route,
   });
+  new ErrandBudgets(finance, { getOrders: () => state.orders });
   const banks = new FinancialBankAccounts(finance);
   payments.finance = finance;
   const rides = new RideEngine(store, () => state, route);
@@ -330,10 +332,18 @@ test("food and errand checkout retain confirmed road pricing through completion"
       snapshot: quote,
       financialSnapshot: quote.snapshot,
     });
+    if (service === "errand") {
+      const funding = await payments.initiate(customer, {
+        purpose: "funding",
+        amount: shown.total,
+        requestId: "rollout-errand-funding-001",
+      });
+      await payments.simulate(customer, funding.id, "successful", "card");
+    }
     const payment = await payments.initiate(customer, {
       purpose: "checkout",
       service,
-      choice: "direct",
+      choice: service === "errand" ? "wallet" : "direct",
       requestId: "rollout-" + service + "-payment-0001",
       payload,
     });
@@ -360,7 +370,6 @@ test("food and errand checkout retain confirmed road pricing through completion"
     else assert.equal(ledger.balance("ERRAND_BUDGET", customer.id), 0);
   }
 });
-
 test("reviewed refund after withdrawal records debt without overdrawing earnings", async (t) => {
   const { finance, payments, ledger } = setup(t);
   const snapshot = finance.pricing.quote("taxi", { partnerFareKobo: 100000 });

@@ -71,7 +71,11 @@ export class FinancialOperations {
     )
       throw financialError("Verified checkout is required", 409);
     const amount = kobo(snapshot.totalKobo, { positive: true });
-    if (payment.amountMinor !== amount)
+    const shopping =
+      payment.service === "errand" && snapshot.budgetWorkflowVersion === 2
+        ? snapshot.purchaseBudgetKobo
+        : 0;
+    if (payment.amountMinor !== amount + shopping)
       throw financialError("Checkout amount does not match confirmed allocation", 409);
     return this.ledger.atomic(() => {
       const previous = this.get("allocations", payment.id);
@@ -85,9 +89,16 @@ export class FinancialOperations {
         `checkout:${payment.id}`,
         [
           payment.choice === "wallet"
-            ? { kind: "CUSTOMER_WALLET", owner: payment.customerId, debitKobo: amount }
-            : { kind: "PAYMENT_CLEARING", debitKobo: amount },
+            ? {
+                kind: "CUSTOMER_WALLET",
+                owner: payment.customerId,
+                debitKobo: amount + shopping,
+              }
+            : { kind: "PAYMENT_CLEARING", debitKobo: amount + shopping },
           { kind: "BOOKING_ESCROW", owner: payment.id, creditKobo: amount },
+          ...(shopping
+            ? [{ kind: "ERRAND_BUDGET", owner: payment.id, creditKobo: shopping }]
+            : []),
         ],
         { paymentId: payment.id, pricingId: snapshot.pricingId },
       );
@@ -193,6 +204,8 @@ export class FinancialOperations {
           409,
         );
       const amount = allocation.facts.snapshot.totalKobo;
+      if (allocation.facts.snapshot.budgetWorkflowVersion === 2)
+        this.errandBudgets?.release(paymentId, "Unconfirmed errand refunded");
       this.ledger.post(
         `refund:${paymentId}`,
         [

@@ -9,12 +9,14 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { totp } from "../src/admin-security.js";
+import { seedServiceFinance } from "./support/seed-service-finance.mjs";
 
 test(
   "authenticated WebSockets discover drivers, deliver offers, track GPS and scope chat",
   { timeout: 25000 },
   async () => {
     const directory = await mkdtemp(join(tmpdir(), "rushbox-ride-"));
+    seedServiceFinance(directory);
     const routes = http.createServer((request, response) => {
       response.setHeader("Content-Type", "application/json");
       response.end(
@@ -174,26 +176,33 @@ test(
         { outcome: "successful", method: "card" },
         customerCookie,
       );
-      const checkout = await request(
-        "/api/payments/checkouts",
-        {
-          service: "taxi",
-          payload: {
-            quoteId: quote.id,
-            category: "economy",
-            paymentMethod: "wallet",
-            requestId: "socket-ride-checkout-0001",
-            requiresPayment: true,
+      await assert.rejects(
+        request(
+          "/api/payments/checkouts",
+          {
+            service: "taxi",
+            payload: {
+              quoteId: quote.id,
+              category: "economy",
+              requestId: "socket-ride-checkout-0001",
+            },
           },
+          customerCookie,
+        ),
+        /arrival/,
+      );
+      const result = await request(
+        "/api/rides/create",
+        {
+          quoteId: quote.id,
+          category: "economy",
+          paymentMethod: "wallet",
+          requestId: "socket-ride-checkout-0001",
+          requiresPayment: true,
         },
         customerCookie,
       );
-      const completed = await request(
-        "/api/payments/checkouts/" + checkout.data.id + "/complete",
-        {},
-        customerCookie,
-      );
-      const result = { data: completed.data.booking };
+      assert.equal(result.data.paymentStatus, "NOT_DUE");
       assert.equal(result.data.status, "SEARCHING_DRIVER");
       assert.equal(result.data.driverId, null);
       assert.equal(
@@ -360,35 +369,37 @@ test(
             resolve(snapshot);
         }),
       );
-      const packageCheckout = await request(
-        "/api/payments/checkouts",
-        {
-          service: "package",
-          payload: {
+      const delivery = (
+        await request(
+          "/api/packages/create",
+          {
             quoteId: packageQuote.id,
             paymentMethod: "wallet",
             cashPayer: "customer",
             requiresPayment: true,
             requestId: "fixture-package-checkout-0001",
           },
+          customerCookie,
+        )
+      ).data;
+      assert.equal((await packageOffer).deliveries[0].deliveryCode, undefined);
+      assert.equal(delivery.riderId, null);
+      for (const action of ["accept", "approach", "arrive-pickup"])
+        await request("/api/packages/action", { id: delivery.id, action }, driverCookie);
+      const checkoutAtPickup = await request(
+        "/api/payments/checkouts",
+        {
+          service: "package",
+          payload: { serviceBookingId: delivery.id, requestId: "arrival-" + delivery.id },
         },
         customerCookie,
       );
-      const packageCompleted = await request(
-        "/api/payments/checkouts/" + packageCheckout.data.id + "/complete",
+      await request(
+        "/api/payments/checkouts/" + checkoutAtPickup.data.id + "/complete",
         {},
         customerCookie,
       );
-      const delivery = packageCompleted.data.booking;
-      assert.equal((await packageOffer).deliveries[0].deliveryCode, undefined);
-      assert.equal(delivery.riderId, null);
-      for (const action of [
-        "accept",
-        "approach",
-        "arrive-pickup",
-        "collect",
-        "start-transit",
-      ])
+      for (const action of ["collect", "start-transit"])
         await request("/api/packages/action", { id: delivery.id, action }, driverCookie);
       const packageMessage = await new Promise((resolve) =>
         customerSocket.emit(
@@ -536,6 +547,17 @@ test(
         { id: switched.driverId, latitude: 6.449, longitude: 3.475, accuracy: 10 },
         applicantCookie,
       );
+      const foodQuote = (
+        await request(
+          "/api/quote",
+          {
+            items: [{ productId: "p1", quantity: 1 }],
+            destination: "Fixture delivery address",
+            destinationCoordinates: { latitude: 6.449, longitude: 3.475 },
+          },
+          customerCookie,
+        )
+      ).data;
       const foodSession = await request(
         "/api/payments/checkouts",
         {
@@ -543,6 +565,8 @@ test(
           payload: {
             type: "food",
             vendorId: "v1",
+            quoteId: foodQuote.quoteId,
+            destinationCoordinates: { latitude: 6.449, longitude: 3.475 },
             items: [{ productId: "p1", quantity: 1 }],
             destination: "Fixture delivery address",
             requestId: "onboarding-food-checkout-0001",

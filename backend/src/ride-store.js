@@ -79,6 +79,12 @@ export class RideStore {
     this.database.exec(
       readFileSync(new URL("../migrations/013_admin_rbac.sql", import.meta.url), "utf8"),
     );
+    this.database.exec(
+      readFileSync(
+        new URL("../migrations/014_errand_voice_notes.sql", import.meta.url),
+        "utf8",
+      ),
+    );
   }
 
   document(id) {

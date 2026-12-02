@@ -354,7 +354,9 @@ export class PackageEngine {
   async create(user, payload, sessionValid = () => true) {
     if (user.role !== "customer") throw new Error("Customer account required");
     const requestId = requiredText(payload.requestId, "Booking request ID", 100);
+    const deferred = Boolean(this.paymentWorkflow) && !payload.paymentIntentId;
     if (
+      !deferred &&
       this.finance?.active() &&
       !payload.paymentIntentId &&
       payload.paymentMethod !== "cash"
@@ -369,6 +371,7 @@ export class PackageEngine {
       );
     if (previous) return this.visible(previous, user);
     if (
+      !deferred &&
       (payload.requiresPayment || this.payments?.config.walletFirst) &&
       !payload.paymentIntentId
     )
@@ -378,6 +381,7 @@ export class PackageEngine {
     const payment = this.payments?.authorize(user, payload, "package");
     const quote = payment?.quoteSnapshot || this.quotes.get(payload.quoteId);
     if (
+      !deferred &&
       quote?.financeSnapshot &&
       payload.paymentMethod === "cash" &&
       !quote.financeSnapshot.cashEnabled
@@ -389,9 +393,10 @@ export class PackageEngine {
       (!payment && quote.expiresAt <= Date.now())
     )
       throw new Error("Package quote expired. Preview the route and fee again.");
-    if (!["cash", "wallet"].includes(payload.paymentMethod) && !payment)
+    if (!deferred && !["cash", "wallet"].includes(payload.paymentMethod) && !payment)
       throw new Error("Choose Wallet or Cash on delivery");
     if (
+      !deferred &&
       payload.paymentMethod === "cash" &&
       !["recipient", "customer"].includes(payload.cashPayer)
     )
@@ -414,9 +419,14 @@ export class PackageEngine {
       if (retry) return retry;
       if (!payment && quote.settingsVersion !== JSON.stringify(state.packageSettings))
         throw new Error("Package rates or restrictions changed. Request a new quote.");
-      if (payload.paymentMethod === "cash" && !state.packageSettings.cashEnabled)
+      if (
+        !deferred &&
+        payload.paymentMethod === "cash" &&
+        !state.packageSettings.cashEnabled
+      )
         throw new Error("Cash payment is disabled for package delivery");
       if (
+        !deferred &&
         !payment &&
         payload.paymentMethod === "wallet" &&
         walletBalance(state, user.id) < quote.total
@@ -440,10 +450,15 @@ export class PackageEngine {
         financeSnapshot: quote.financeSnapshot,
         finalFee: null,
         paymentEnvironment: financialEnvironment(),
-        paymentMethod: payload.paymentMethod,
-        cashPayer: payload.paymentMethod === "cash" ? payload.cashPayer : null,
-        paymentStatus:
-          payload.paymentMethod === "wallet" ? "HELD" : "CASH_DUE_ON_DELIVERY",
+        paymentWorkflowVersion: deferred ? 3 : undefined,
+        paymentMethod: deferred ? "deferred" : payload.paymentMethod,
+        cashPayer:
+          !deferred && payload.paymentMethod === "cash" ? payload.cashPayer : null,
+        paymentStatus: deferred
+          ? "NOT_DUE"
+          : payload.paymentMethod === "wallet"
+            ? "HELD"
+            : "CASH_DUE_ON_DELIVERY",
         commissionRate: state.packageSettings.independentCommission,
         fleetType: "independent",
         deliveryCode: String(randomInt(100000, 1000000)),
@@ -475,7 +490,7 @@ export class PackageEngine {
           delivery,
           "package",
         );
-      if (!payment && payload.paymentMethod === "wallet")
+      if (!deferred && !payment && payload.paymentMethod === "wallet")
         postLedger(state, `package:${delivery.id}:hold`, {
           kind: "wallet_hold",
           customerId: user.id,
@@ -732,9 +747,12 @@ export class PackageEngine {
             throw new Error(
               "Share fresh GPS within 200 metres of pickup before confirming arrival",
             );
-          transition(delivery, "RIDER_ARRIVED", user);
+          if (!this.paymentWorkflow?.arrive(delivery, "package", user, rider))
+            transition(delivery, "RIDER_ARRIVED", user);
           break;
         case "collect":
+          if (delivery.paymentWorkflowVersion === 3 && !delivery.paymentSecured)
+            throw new Error("Waiting for customer payment");
           if (!isRider || delivery.status !== "RIDER_ARRIVED" || !near(delivery.pickup))
             throw new Error("Confirm arrival at pickup before collecting the package");
           if (payload.photoId) {
@@ -937,6 +955,21 @@ export class PackageEngine {
           });
           break;
         case "assign":
+          if (
+            delivery.paymentWorkflowVersion === 3 &&
+            !delivery.paymentSecured &&
+            this.payments
+              .all()
+              .some(
+                (row) =>
+                  row.payload?.serviceBookingId === delivery.id &&
+                  row.paidAt &&
+                  !["REFUNDED", "REVERSED"].includes(row.status),
+              )
+          )
+            throw new Error(
+              "Recover the verified customer payment before reassigning this delivery",
+            );
           if (!isAdmin || packagePickedUp(delivery) || packageClosed(delivery))
             throw new Error("Reassignment is allowed only before package collection");
           if (
@@ -957,6 +990,11 @@ export class PackageEngine {
             REQUESTED: delivery.timestamps.REQUESTED,
             SEARCHING_RIDER: stamp(),
           };
+          if (delivery.paymentWorkflowVersion === 3 && !delivery.paymentSecured) {
+            delivery.paymentEligible = false;
+            delivery.paymentArrivalVerified = null;
+            delivery.paymentStatus = "NOT_DUE";
+          }
           transition(delivery, "SEARCHING_RIDER", user);
           this.offer(delivery, assignment, user);
           break;

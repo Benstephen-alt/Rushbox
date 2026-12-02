@@ -299,7 +299,9 @@ export class RideEngine {
       .read()
       .rides.find((ride) => ride.customerId === user.id && ride.requestId === requestId);
     if (previous) return this.visibleRide(previous, user);
+    const deferred = Boolean(this.paymentWorkflow) && !payload.paymentIntentId;
     if (
+      !deferred &&
       (payload.requiresPayment || this.payments?.config.walletFirst) &&
       !payload.paymentIntentId
     )
@@ -317,14 +319,20 @@ export class RideEngine {
     const category = quote.categories.find((item) => item.id === payload.category);
     if (!category) throw new Error("Select a valid ride category");
     if (
+      !deferred &&
       category.financeSnapshot &&
       payload.paymentMethod === "cash" &&
       !category.financeSnapshot.cashEnabled
     )
       throw new Error("Cash is disabled. Choose verified wallet or direct checkout");
-    if (this.finance?.active() && !payment && payload.paymentMethod !== "cash")
+    if (
+      !deferred &&
+      this.finance?.active() &&
+      !payment &&
+      payload.paymentMethod !== "cash"
+    )
       throw new Error("Complete verified wallet or direct checkout before booking");
-    if (!["cash", "wallet"].includes(payload.paymentMethod) && !payment)
+    if (!deferred && !["cash", "wallet"].includes(payload.paymentMethod) && !payment)
       throw new Error("Select Cash or Wallet");
     const current = this.store.read();
     const ranked = await this.ranked(current, quote.pickup, category.id);
@@ -337,6 +345,7 @@ export class RideEngine {
       if (state.rides.some((ride) => ride.customerId === user.id && !finished(ride)))
         throw new Error("You already have an active ride");
       if (
+        !deferred &&
         !payment &&
         payload.paymentMethod === "wallet" &&
         walletBalance(state, user.id) < category.walletReserve
@@ -360,9 +369,13 @@ export class RideEngine {
         finalFare: null,
         commissionRate: state.settings.commission,
         paymentEnvironment: financialEnvironment(),
-        paymentMethod: payload.paymentMethod,
-        paymentStatus:
-          payload.paymentMethod === "cash" ? "CASH_DUE_ON_COMPLETION" : "HELD",
+        paymentWorkflowVersion: deferred ? 3 : undefined,
+        paymentMethod: deferred ? "deferred" : payload.paymentMethod,
+        paymentStatus: deferred
+          ? "NOT_DUE"
+          : payload.paymentMethod === "cash"
+            ? "CASH_DUE_ON_COMPLETION"
+            : "HELD",
         pin: String(randomInt(1000, 10000)),
         excludedDriverIds: [],
         offerExpiresAt: null,
@@ -377,7 +390,7 @@ export class RideEngine {
       state.rides.push(ride);
       if (payment)
         this.payments.bind(this.payments.authorize(user, payload, "taxi"), ride, "taxi");
-      if (!payment && payload.paymentMethod === "wallet")
+      if (!deferred && !payment && payload.paymentMethod === "wallet")
         entry(state, `${ride.id}:hold`, {
           kind: "wallet_hold",
           customerId: user.id,
@@ -560,7 +573,14 @@ export class RideEngine {
           );
           transition(ride, "TRIP_STARTED", user);
           break;
+        case "arrive-destination":
         case "complete":
+          if (ride.paymentWorkflowVersion === 3) {
+            if (!isDriver)
+              throw new Error("Only the assigned driver can confirm destination arrival");
+            this.paymentWorkflow.arrive(ride, "taxi", user, driver);
+            break;
+          }
           if (ride.status === "TRIP_COMPLETED" && isDriver) break;
           if (!isDriver || ride.status !== "TRIP_STARTED")
             throw new Error("Only the assigned driver can complete a started trip");
@@ -671,6 +691,13 @@ export class RideEngine {
           ride.paymentStatus = "CASH_COLLECTED";
           break;
         case "cancel":
+          if (
+            ride.paymentWorkflowVersion === 3 &&
+            ride.status === "ARRIVED_AWAITING_PAYMENT"
+          )
+            throw new Error(
+              "This completed journey has an outstanding fare. Contact support to raise a dispute.",
+            );
           if (
             !(isCustomer || isAdmin) ||
             ["TRIP_STARTED", "TRIP_COMPLETED", "CANCELLED"].includes(ride.status)

@@ -137,13 +137,8 @@ test("mobile HTTP funding, verified food/errand checkout, pending recovery and r
     service: "errand",
     payload: errandPayload,
   });
-  assert.equal(errandSession.status, 200, JSON.stringify(errandSession.body));
-  const errand = await api(
-    "/api/payments/checkouts/" + errandSession.body.id + "/complete",
-    {},
-  );
-  assert.equal(errand.status, 200, JSON.stringify(errand.body));
-  assert.equal(errand.body.booking.paymentMethod, "prepaid_wallet");
+  assert.equal(errandSession.status, 409);
+  assert.match(errandSession.body.error, /published financial pricing/);
   const response = await fetch(
     origin + "/api/payments/return?status=successful&tx_ref=forged",
   );

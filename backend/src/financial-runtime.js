@@ -35,6 +35,20 @@ export class FinancialRuntime extends FinancialOperations {
   active() {
     return this.get("rollout", "active")?.status === "ACTIVE";
   }
+  requireFulfillmentPayment(order) {
+    if (
+      !order ||
+      !["food", "errand"].includes(order.type) ||
+      order.paymentWorkflowVersion !== 3
+    )
+      return;
+    const payment = this.payments.get(order.paymentId);
+    if (!order.paymentSecured || !payment?.paidAt || payment.status !== "PAID")
+      throw financialError(
+        "Verified full payment is required before this order can be fulfilled",
+        409,
+      );
+  }
   activationSnapshot() {
     if (this.active()) return null;
     try {
@@ -395,13 +409,14 @@ export class FinancialRuntime extends FinancialOperations {
       partnerFareKobo,
       purchaseBudgetKobo: nairaToKobo(payload.budget ?? 0),
     });
+    snapshot.budgetWorkflowVersion = 2;
     const id = randomUUID();
     const display = {
       ...original,
       deliveryFee: snapshot.partnerKobo / 100,
       serviceFee: snapshot.platformKobo / 100,
       fee: snapshot.totalKobo / 100,
-      total: snapshot.totalKobo / 100,
+      total: (snapshot.totalKobo + snapshot.purchaseBudgetKobo) / 100,
       route,
       distanceKm: route.distanceMetres / 1000,
       distanceSource: "driving",
@@ -490,7 +505,14 @@ export class FinancialRuntime extends FinancialOperations {
           id: payment.id,
           ownerId: payment.customerId,
           declaredKobo: payment.financialSnapshot.purchaseBudgetKobo || 0,
-          custody: "OUTSIDE_APP",
+          custody:
+            payment.financialSnapshot.budgetWorkflowVersion === 2
+              ? "WALLET_RESERVED"
+              : "OUTSIDE_APP",
+          reservedKobo:
+            payment.financialSnapshot.budgetWorkflowVersion === 2
+              ? payment.financialSnapshot.purchaseBudgetKobo
+              : 0,
           spentKobo: 0,
           returnedKobo: 0,
           status: "UNRECONCILED",
@@ -535,8 +557,22 @@ export class FinancialRuntime extends FinancialOperations {
   settlePayment(payment, booking, finalKobo) {
     const allocation = this.get("allocations", payment.id);
     if (!allocation) throw financialError("Payment escrow is missing", 409);
+    const shopping =
+      payment.service === "errand" &&
+      payment.financialSnapshot?.budgetWorkflowVersion === 2
+        ? payment.financialSnapshot.purchaseBudgetKobo
+        : 0;
+    if (
+      payment.service === "errand" &&
+      payment.financialSnapshot?.budgetWorkflowVersion === 2
+    ) {
+      if (finalKobo === 0) this.errandBudgets.release(payment.id, "Errand cancelled");
+      else finalKobo = Math.max(0, finalKobo - shopping);
+    }
     const paidKobo =
-      payment.amountMinor + (this.get("adjustments", payment.id)?.amountKobo || 0);
+      payment.amountMinor -
+      shopping +
+      (this.get("adjustments", payment.id)?.amountKobo || 0);
     const delta = finalKobo - paidKobo;
     if (delta > 0 && payment.choice === "direct") return false;
     if (delta > 0) {
@@ -633,6 +669,7 @@ export class FinancialRuntime extends FinancialOperations {
     );
   }
   syncBookings(financial, deliveryState = this.getState()) {
+    this.servicePayments?.operational(financial, deliveryState.orders);
     if (!this.active()) return;
     for (const [booking, service] of [
       ...financial.rides.map((row) => [row, "taxi"]),
@@ -645,6 +682,15 @@ export class FinancialRuntime extends FinancialOperations {
       );
       const cancelled = ["CANCELLED", "cancelled"].includes(booking.status);
       if (!complete && !cancelled) continue;
+      if (cancelled && booking.paymentWorkflowVersion === 3 && !booking.paymentId)
+        continue;
+      if (booking.paymentWorkflowVersion === 3 && booking.paymentStatus === "WRITTEN_OFF")
+        continue;
+      if (service === "errand" && booking.paymentId)
+        this.errandBudgets?.release(
+          booking.paymentId,
+          cancelled ? "Errand cancelled" : "Errand completed",
+        );
       if (
         cancelled &&
         ["food", "errand"].includes(service) &&

@@ -96,6 +96,41 @@ test(
         403,
       );
       const admin = await login("08010000002");
+      const enrolledResponse = await fetch(base + "/api/mobile/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: "08010000001",
+          password: "Admin-test!2026",
+          deviceId: "biometric_http_fixture_01_bio",
+        }),
+      });
+      assert.equal(enrolledResponse.status, 200);
+      const enrolled = await enrolledResponse.json();
+      const biometricResponse = await fetch(base + "/api/mobile/auth/biometric-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: enrolled.refreshToken }),
+      });
+      assert.equal(biometricResponse.status, 200);
+      const biometric = await biometricResponse.json();
+      const sessionSnapshot = await (await request("rbac", undefined, admin)).json();
+      const mobileDevice = sessionSnapshot.mobileSessions.find(
+        (row) => row.kind === "Biometric device credential",
+      );
+      assert.ok(mobileDevice?.active);
+      assert.ok(!JSON.stringify(sessionSnapshot).includes(enrolled.refreshToken));
+      assert.equal(
+        (await request("rbac/mobile-session/revoke", { id: mobileDevice.id }, admin))
+          .status,
+        200,
+      );
+      const revoked = await fetch(base + "/api/mobile/auth/biometric-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: biometric.biometricRefreshToken }),
+      });
+      assert.equal(revoked.status, 401);
       assert.equal((await request("finance-v2")).status, 401);
       const initialFinance = await (await request("finance-v2", undefined, admin)).json();
       assert.equal(initialFinance.pricing, null);

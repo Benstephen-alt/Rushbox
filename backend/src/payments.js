@@ -345,6 +345,17 @@ export class PaymentEngine {
         "Activate the reconciled financial ledger before enabling Paystack collections",
         409,
       );
+    if (body.purpose === "checkout" && this.paymentEligibility)
+      this.paymentEligibility(user, body.service, body.payload);
+    if (
+      body.purpose === "checkout" &&
+      body.service === "errand" &&
+      body.choice !== "wallet"
+    )
+      throw paymentError(
+        "Errands must be fully secured from your wallet before dispatch",
+        409,
+      );
     if (
       body.purpose === "checkout" &&
       this.config.walletFirst &&
@@ -500,6 +511,30 @@ export class PaymentEngine {
     };
     await this.commit((state) => {
       // Recheck inside the write lock; uniqueness is the last line of defence.
+      if (payment.purpose === "checkout" && this.paymentEligibility)
+        this.paymentEligibility(user, payment.service, payment.payload);
+      if (
+        payment.payload?.serviceBookingId &&
+        this.all().some(
+          (row) =>
+            row.id !== payment.id &&
+            row.environment === this.config.mode &&
+            row.customerId === user.id &&
+            row.payload?.serviceBookingId === payment.payload.serviceBookingId &&
+            ![
+              "FAILED",
+              "CANCELLED",
+              "EXPIRED",
+              "REFUNDED",
+              "REVERSED",
+              "ABANDONED",
+            ].includes(row.status),
+        )
+      )
+        throw paymentError(
+          "A payment is already processing for this journey. Resume its existing receipt.",
+          409,
+        );
       if (payment.choice === "wallet") {
         if (
           this.finance?.active() &&
@@ -771,6 +806,13 @@ export class PaymentEngine {
   }
   bind(payment, order, service) {
     const current = this.get(payment.id);
+    if (
+      service === "food" ||
+      (service === "errand" && current.financialSnapshot?.budgetWorkflowVersion === 2)
+    ) {
+      order.paymentWorkflowVersion = 3;
+      order.paymentSecured = current.status === "PAID" && Boolean(current.paidAt);
+    }
     if (current.orderId && current.orderId !== order.id)
       throw paymentError("Payment already belongs to another booking", 409);
     current.orderId = order.id;
@@ -793,11 +835,26 @@ export class PaymentEngine {
     const payment = this.get(booking.paymentId);
     if (!payment || !payment.paidAt)
       throw paymentError("Prepaid booking payment record is missing", 409);
-    const finalMinor = amount === 0 ? 0 : minor(amount);
+    const shoppingCancellation =
+      amount === 0 &&
+      payment.service === "errand" &&
+      payment.financialSnapshot?.budgetWorkflowVersion === 2;
+    const finalMinor = shoppingCancellation
+      ? Math.min(
+          payment.financialSnapshot.purchaseBudgetKobo,
+          this.finance.get("budgets", payment.id)?.spentKobo || 0,
+        )
+      : amount === 0
+        ? 0
+        : minor(amount);
     if (payment.financialVersion === 2) {
       if (payment.finalAmountMinor === finalMinor)
         return booking.paymentStatus !== "ADJUSTMENT_DUE";
-      const settled = this.finance.settlePayment(payment, booking, finalMinor);
+      const settled = this.finance.settlePayment(
+        payment,
+        booking,
+        shoppingCancellation ? 0 : finalMinor,
+      );
       if (!settled) {
         const outstanding = finalMinor - payment.amountMinor;
         Object.assign(booking, {
@@ -825,6 +882,8 @@ export class PaymentEngine {
             ? "PAID_REFUND_PENDING"
             : "PAID"
           : payment.status;
+        if (shoppingCancellation && finalMinor && refund && payment.choice === "wallet")
+          booking.paymentStatus = payment.status = "PARTIALLY_REFUNDED";
       }
       this.save(payment);
       return settled;

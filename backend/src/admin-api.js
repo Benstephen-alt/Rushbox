@@ -641,6 +641,32 @@ export function createAdminApi({
           cash: financialRuntime?.list("cash") || [],
           allocations: financialRuntime?.list("allocations") || [],
           budgets: financialRuntime?.list("budgets") || [],
+          shoppingExpenses: financialRuntime?.list("budgetExpenses") || [],
+          shoppingRequests: financialRuntime?.list("budgetRequests") || [],
+          shoppingDisbursements: financialRuntime?.list("budgetDisbursements") || [],
+          unpaidJourneys: [
+            ...store.read().rides.map((row) => ({ ...row, service: "taxi" })),
+            ...store.read().packages.map((row) => ({ ...row, service: "package" })),
+          ]
+            .filter(
+              (row) =>
+                row.paymentWorkflowVersion === 3 &&
+                !row.paymentId &&
+                !["TRIP_COMPLETED", "CANCELLED"].includes(row.status),
+            )
+            .map((row) => ({
+              id: row.id,
+              service: row.service,
+              status: row.status,
+              customer:
+                accounts.find((account) => account.id === row.customerId)?.name ||
+                "Customer",
+              amountKobo: Math.round(
+                (row.finalFare ?? row.estimatedFare ?? row.estimatedFee) * 100,
+              ),
+              pickup: row.pickup?.label,
+              destination: row.destination?.label,
+            })),
           audit: store.database
             .prepare(
               "SELECT document FROM finance_audit WHERE environment=? ORDER BY created_at DESC LIMIT 500",
@@ -788,7 +814,47 @@ export function createAdminApi({
         response.end(image.content);
         return true;
       }
-      if (action === "rbac") return send(200, security.rbac.snapshot(session));
+      if (action === "rbac") {
+        const result = security.rbac.snapshot(session); // Super Admin only.
+        result.mobileSessions = db
+          .prepare(
+            `SELECT s.id, s.user_id, s.device_id, s.mode, s.expires_at, s.revoked_at,
+            MAX(c.consumed_at) AS last_used_at
+           FROM mobile_sessions s LEFT JOIN mobile_credentials c ON c.session_id=s.id
+           GROUP BY s.id, s.user_id, s.device_id, s.mode, s.expires_at, s.revoked_at
+           ORDER BY s.expires_at DESC LIMIT 200`,
+          )
+          .all()
+          .map((row) => ({
+            id: row.id,
+            account:
+              accounts.find((account) => account.id === row.user_id)?.name ||
+              "Unavailable account",
+            kind: row.device_id.endsWith("_bio")
+              ? "Biometric device credential"
+              : "Mobile app session",
+            mode: row.mode === "partner" ? "Partner" : "Customer",
+            issuedAt: row.expires_at - 30 * 24 * 60 * 60 * 1000,
+            expiresAt: row.expires_at,
+            lastUsedAt: row.last_used_at,
+            active: row.revoked_at == null && row.expires_at > Date.now(),
+          }));
+        return send(200, result);
+      }
+      if (action === "rbac/mobile-session/revoke") {
+        security.rbac.requireSuper(session);
+        security.requireFreshMfa(session);
+        const row = db.prepare("SELECT * FROM mobile_sessions WHERE id=?").get(body.id);
+        if (!row) return send(404, { error: "Mobile session not found" });
+        const installation = row.device_id.replace(/_bio$/, "");
+        db.prepare(
+          "UPDATE mobile_sessions SET revoked_at=? WHERE user_id=? AND device_id IN (?, ?)",
+        ).run(Date.now(), row.user_id, installation, installation + "_bio");
+        security.audit(session.userId, "MOBILE_DEVICE_SESSIONS_REVOKED", row.user_id, {
+          sessionReference: row.id,
+        });
+        return send(200, { success: true });
+      }
       if (action === "rbac/roles")
         return send(200, security.rbac.updateRole(session, body));
       if (action === "rbac/accounts")
@@ -1438,6 +1504,12 @@ export function createAdminApi({
       } else if (action.startsWith("finance-v2/")) {
         const staff = authorize("finance");
         result = await enqueueAuthorized("finance", async () => {
+          const journeyCommit = (operation) =>
+            store.transaction((financial) => {
+              const result = operation(financial);
+              financialRuntime.syncBookings(financial);
+              return result;
+            });
           const operation = action.slice("finance-v2/".length);
           if (operation === "paystack-transfer")
             return (financialRuntime.treasury || financialRuntime.transfers).send(
@@ -1571,6 +1643,25 @@ export function createAdminApi({
             return financialRuntime.companyCompensation(staff.userId, body);
           if (operation === "budget-reconcile")
             return financialRuntime.reconcileBudget(staff.userId, body);
+          if (operation === "shopping-finance")
+            return financialRuntime.errandBudgets.admin(staff.userId, body);
+          if (operation === "shopping-receipt")
+            return financialRuntime.errandBudgets.readReceipt(
+              { id: staff.userId, role: "admin", adminPortal: true },
+              body.id,
+            );
+          if (operation === "service-arrival-exception")
+            return financialRuntime.servicePayments.exception(
+              { id: staff.userId, role: "admin" },
+              body,
+              journeyCommit,
+            );
+          if (operation === "unpaid-taxi-writeoff")
+            return financialRuntime.servicePayments.writeOff(
+              { id: staff.userId, role: "admin" },
+              body,
+              journeyCommit,
+            );
           if (operation === "dispute-resolve")
             return financeBanks.resolveDispute(staff.userId, body);
           if (operation === "refund-authorize")
@@ -1750,6 +1841,7 @@ export function createAdminApi({
           const state = getState();
           const next = structuredClone(state);
           const job = next.orders.find((order) => order.id === body.id);
+          if (body.action !== "cancel") financialRuntime?.requireFulfillmentPayment(job);
           if (body.action === "assign") {
             if (
               financialRuntime &&
@@ -2584,6 +2676,16 @@ export function createAdminApi({
     }, 2000);
     timer.unref();
     server.on("close", () => clearInterval(timer));
+  };
+  handle.mobileSecurityEvent = (userId, action) => {
+    if (
+      [
+        "MOBILE_BIOMETRIC_LOGIN",
+        "MOBILE_BIOMETRIC_DISABLED",
+        "MOBILE_DEVICE_REMOVED",
+      ].includes(action)
+    )
+      security.audit(userId, action, userId);
   };
   return handle;
 }
