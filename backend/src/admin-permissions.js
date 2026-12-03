@@ -240,6 +240,8 @@ export const resourcePermissions = {
   ],
   cash: ["finance.reconciliation.view"],
   "vendor-settlements": ["finance.settlements.view"],
+  "vendor-directory": ["restaurants.view"],
+  "vendor-detail": ["restaurants.view"],
   "finance-v2": ids.filter(
     (id) => id.startsWith("finance.") || id === "analytics.financial.view",
   ),
@@ -306,6 +308,16 @@ export const actionPermissions = {
     "restaurants.categories.manage",
   ],
   "vendors/product-archive": ["restaurants.menus.manage"],
+  "vendors/lifecycle": [
+    "restaurants.edit",
+    "restaurants.approve",
+    "restaurants.suspend",
+  ],
+  "vendors/categories": ["restaurants.categories.manage"],
+  "vendors/product-flags": [
+    "restaurants.availability.manage",
+    "restaurants.menus.manage",
+  ],
   "support/message": ["support.respond"],
   "support/call-token": ["support.respond"],
   "support/update": ["support.resolve", "support.financial.escalate"],
@@ -357,6 +369,26 @@ export function requiredFor(action, method, body = {}, resource) {
     return ["finance.refunds.execute"];
   if (body.approvalId && action === "finance-v2/wallet-adjustment")
     return ["finance.wallet_adjustments.execute"];
+  if (action === "vendors/lifecycle")
+    return [
+      {
+        submit: "restaurants.edit",
+        draft: "restaurants.edit",
+        close: "restaurants.edit",
+        reopen: "restaurants.edit",
+        approve: "restaurants.approve",
+        "request-changes": "restaurants.approve",
+        reject: "restaurants.approve",
+        publish: "restaurants.approve",
+        unpublish: "restaurants.approve",
+        suspend: "restaurants.suspend",
+        reactivate: "restaurants.suspend",
+      }[body.action] || "unsupported",
+    ];
+  if (action === "vendors/product-flags")
+    return body.hidden !== undefined && body.available === undefined
+      ? ["restaurants.menus.manage"]
+      : ["restaurants.availability.manage"];
   if (action === "customers/status")
     return [body.status === "SUSPENDED" ? "customers.suspend" : "customers.reactivate"];
   if (action === "dispatch/recommendations")

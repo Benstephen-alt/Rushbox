@@ -21,6 +21,15 @@ import { rideCategories } from "./rides.js";
 import { payoutAvailable } from "./partner-finance.js";
 import { AdminAssets } from "./admin-assets.js";
 import { restaurantProfile, validateCatalogImage } from "./restaurant-catalog.js";
+import {
+  applyLifecycle,
+  applyProductFlags,
+  menuCategories,
+  publicationStatus,
+  restaurantReadiness,
+  restaurantSummary,
+  saveCategories,
+} from "./restaurant-lifecycle.js";
 import { SupportCommunications } from "./support-communications.js";
 import { tokenFromRequest } from "./auth.js";
 import { publicError } from "./http-errors.js";
@@ -549,6 +558,128 @@ export function createAdminApi({
           {},
           url.searchParams.get("resource"),
         );
+      if (
+        request.method === "GET" &&
+        (action === "vendor-directory" || action === "vendor-detail")
+      ) {
+        authorize("vendors");
+        const state = getState();
+        const bankAccounts = financialRuntime?.list("banks") || [];
+        if (action === "vendor-directory")
+          return send(200, {
+            restaurants: state.vendors.map((vendor) => {
+              const row = restaurantSummary(vendor, { orders: state.orders, bankAccounts });
+              const name = (id) =>
+                accounts.find((account) => account.id === id)?.name || "Administrator";
+              const owner = vendor.ownerUserId
+                ? accounts.find((account) => account.id === vendor.ownerUserId)
+                : null;
+              return {
+                ...row,
+                contactName: vendor.contactName || "",
+                partner: owner
+                  ? { name: owner.name, phoneVerified: Boolean(owner.phoneVerified) }
+                  : null,
+                suspension: row.suspension
+                  ? { ...row.suspension, administrator: name(row.suspension.by) }
+                  : null,
+                review: row.review
+                  ? { ...row.review, administrator: name(row.review.by) }
+                  : null,
+              };
+            }),
+            serverTime: new Date().toISOString(),
+          });
+        const vendor = state.vendors.find((row) => row.id === url.searchParams.get("id"));
+        if (!vendor) throw adminError("Restaurant not found.", 404);
+        const has = (permission) =>
+          security.rbac.isSuper(session) || session.permissions.includes(permission);
+        const staffName = (id) =>
+          id ? accounts.find((account) => account.id === id)?.name || "Administrator" : null;
+        const owner = vendor.ownerUserId
+          ? accounts.find((account) => account.id === vendor.ownerUserId)
+          : null;
+        const activity = db
+          .prepare(
+            "SELECT document FROM admin_audit WHERE document LIKE ? ORDER BY rowid DESC LIMIT 200",
+          )
+          .all(`%${vendor.id}%`)
+          .map((row) => JSON.parse(row.document))
+          .filter(
+            (event) => event.target === vendor.id || event.detail?.vendorId === vendor.id,
+          )
+          .map((event) => ({
+            id: event.id,
+            action: event.action,
+            change: event.detail?.action,
+            reason: event.detail?.reason,
+            result: event.detail?.result,
+            administrator: staffName(event.actorId),
+            createdAt: event.createdAt,
+          }));
+        const settlement =
+          has("finance.settlements.view") || has("finance")
+            ? rowsFor("vendor-settlements").find((row) => row.id === vendor.id) || null
+            : null;
+        return send(200, {
+          restaurant: {
+            ...vendor,
+            lifecycleHistory: (vendor.lifecycleHistory || []).map((entry) => ({
+              ...entry,
+              administrator: staffName(entry.by),
+            })),
+            suspension: vendor.suspension
+              ? { ...vendor.suspension, administrator: staffName(vendor.suspension.by) }
+              : null,
+            review: vendor.review
+              ? { ...vendor.review, administrator: staffName(vendor.review.by) }
+              : null,
+          },
+          summary: restaurantSummary(vendor, { orders: state.orders, bankAccounts }),
+          readiness: restaurantReadiness(vendor, { bankAccounts }),
+          categories: menuCategories(vendor),
+          owner: owner
+            ? {
+                id: owner.id,
+                name: owner.name,
+                phone: owner.phone,
+                phoneVerified: Boolean(owner.phoneVerified),
+              }
+            : null,
+          orders: state.orders
+            .filter((order) => order.vendorId === vendor.id)
+            .map((order) => ({
+              id: order.id,
+              number: order.number,
+              status: order.status,
+              vendorStatus: order.vendorStatus,
+              customer:
+                accounts.find((account) => account.id === order.customerId)?.name ||
+                "Customer",
+              items: (order.items || []).map((item) => ({
+                name: item.name,
+                quantity: item.quantity,
+              })),
+              subtotal: order.subtotal,
+              total: order.total,
+              paymentMethod: order.paymentMethod,
+              createdAt: order.createdAt,
+            }))
+            .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))),
+          finance: settlement
+            ? {
+                ...settlement,
+                commissionRate: vendor.commissionRate ?? null,
+                deliveryPricing: vendor.deliveryPricing || null,
+                bankAccounts: bankAccounts
+                  .filter((row) => row.ownerId === vendor.id)
+                  .map((row) => financeBanks.visible(row)),
+              }
+            : null,
+          activity,
+          serverTime: new Date().toISOString(),
+        });
+      }
       if (request.method === "GET" && action === "finance-v2") {
         authorize("finance");
         return send(200, {
@@ -2170,10 +2301,27 @@ export function createAdminApi({
         });
       } else if (action === "vendors/save") {
         authorize("vendors");
-        const importedDraft =
-          getState().vendors.some(
-            (vendor) => vendor.id === body.id && vendor.importSource,
-          ) && body.status !== "PUBLISHED";
+        const existingVendor = getState().vendors.find((vendor) => vendor.id === body.id);
+        // Restaurants in the review workflow keep their status unless the request
+        // names one; restaurants without a status keep their original live rules.
+        const workflowVendor = Boolean(
+          existingVendor
+            ? existingVendor.importSource || existingVendor.status
+            : body.status !== undefined,
+        );
+        if (
+          workflowVendor &&
+          !existingVendor?.importSource &&
+          body.status !== undefined &&
+          body.status !== (existingVendor ? publicationStatus(existingVendor) : "DRAFT")
+        )
+          throw adminError(
+            "Use the publication controls to change this restaurant's status.",
+            400,
+          );
+        const targetStatus =
+          body.status ?? (existingVendor ? publicationStatus(existingVendor) : undefined);
+        const importedDraft = workflowVendor && targetStatus !== "PUBLISHED";
         if (
           typeof body.name !== "string" ||
           body.name.trim().length < 2 ||
@@ -2200,9 +2348,17 @@ export function createAdminApi({
             name: body.name.trim(),
             category: body.category.trim(),
             address: String(body.address || "").slice(0, 300),
-            active: body.active !== false,
+            active:
+              body.active === undefined
+                ? previous?.active !== false
+                : body.active !== false,
             eta: body.eta,
           };
+          if (!previous) record.createdAt = new Date().toISOString();
+          if (!previous && workflowVendor && !record.importSource) {
+            record.status = "DRAFT";
+            record.active = true;
+          }
           if (body.ownerUserId !== undefined) {
             const ownerId = String(body.ownerUserId).trim();
             if (ownerId) {
@@ -2260,8 +2416,52 @@ export function createAdminApi({
             };
           }
           const next = structuredClone(state);
-          restaurantProfile(record, body, assets, session.userId, importedDraft);
-          if (record.importSource) {
+          const profileBody = { ...body };
+          if (body.coverImage === null) {
+            delete record.coverImageId;
+            delete profileBody.coverImage;
+          }
+          restaurantProfile(record, profileBody, assets, session.userId, importedDraft);
+          if (
+            !previous &&
+            next.vendors.some((vendor) => normalName(vendor.name) === normalName(record.name))
+          )
+            throw adminError("A restaurant with this name already exists.", 409);
+          const publishedIncomplete =
+            record.status === "PUBLISHED" &&
+            (!record.profileImageId || !locationConfirmed(record) || record.identityReview);
+          if (record.status && !record.importSource) {
+            if (publishedIncomplete)
+              throw adminError(
+                "Published restaurants need a logo, an address and a map location.",
+                400,
+              );
+            record.updatedAt = new Date().toISOString();
+          }
+          if (record.importSource && body.status === undefined) {
+            if (publishedIncomplete)
+              throw adminError(
+                "Published restaurants need a logo, an address and a map location.",
+                400,
+              );
+            if (
+              next.vendors.some(
+                (vendor) =>
+                  vendor.id !== record.id &&
+                  normalName(vendor.name) === normalName(record.name),
+              )
+            )
+              throw adminError("Restaurant name already exists.", 409);
+            if (body.identityConfirmed === true) {
+              if (/^unidentified\b/i.test(record.name))
+                throw adminError(
+                  "Enter the confirmed restaurant name before confirming its identity.",
+                  400,
+                );
+              record.identityReview = false;
+            }
+            record.updatedAt = new Date().toISOString();
+          } else if (record.importSource) {
             if (
               next.vendors.some(
                 (vendor) =>
@@ -2316,6 +2516,30 @@ export function createAdminApi({
           await persist(next);
           state.vendors = next.vendors;
           return record;
+        });
+      } else if (
+        ["vendors/lifecycle", "vendors/categories", "vendors/product-flags"].includes(action)
+      ) {
+        authorize("vendors");
+        result = await enqueueAuthorized("vendors", async () => {
+          const state = getState();
+          const next = structuredClone(state);
+          const vendor = next.vendors.find(
+            (row) => row.id === (action === "vendors/lifecycle" ? body.id : body.vendorId),
+          );
+          if (!vendor) throw adminError("Restaurant not found.", 404);
+          let value;
+          if (action === "vendors/lifecycle")
+            value = applyLifecycle(vendor, body, session.userId, {
+              bankAccounts: financialRuntime?.list("banks") || [],
+            });
+          else if (action === "vendors/categories")
+            value = { categories: saveCategories(vendor, body.categories) };
+          else value = { updated: applyProductFlags(vendor, body) };
+          vendor.updatedAt = new Date().toISOString();
+          await persist(next);
+          state.vendors = next.vendors;
+          return value;
         });
       } else if (action === "vendors/product-archive") {
         authorize("vendors");
@@ -2611,6 +2835,9 @@ export function createAdminApi({
       }
       security.audit(session.userId, action, body.id || body.userId || result?.id || "", {
         action: body.action,
+        vendorId: action.startsWith("vendors/")
+          ? body.vendorId || body.id || result?.id
+          : undefined,
         reason: body.reason,
         decision: body.decision,
         ip: clientInfo(request).ip,

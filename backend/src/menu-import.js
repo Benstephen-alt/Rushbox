@@ -25,9 +25,12 @@ export function locationConfirmed(vendor) {
   );
 }
 export function restaurantPublished(vendor) {
+  // Restaurants without a publication status predate the review workflow and
+  // stay live while active. Any status other than PUBLISHED hides the restaurant.
   return (
     vendor.active !== false &&
-    (!vendor.importSource ||
+    !vendor.suspension &&
+    (!(vendor.importSource || vendor.status) ||
       (vendor.status === "PUBLISHED" &&
         Boolean(vendor.profileImageId) &&
         locationConfirmed(vendor) &&

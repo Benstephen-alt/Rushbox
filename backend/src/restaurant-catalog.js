@@ -71,6 +71,7 @@ export function restaurantProfile(record, body, assets, actor, allowMissing = fa
     ["description", 2000],
     ["contactPhone", 40],
     ["contactEmail", 254],
+    ["contactName", 100],
   ]) {
     if (body[field] !== undefined) {
       if (typeof body[field] !== "string" || body[field].length > maximum)
@@ -79,6 +80,16 @@ export function restaurantProfile(record, body, assets, actor, allowMissing = fa
     }
   }
   return record;
+}
+
+function categoryRank(vendor, item) {
+  const order = Array.isArray(vendor.menuCategories) ? vendor.menuCategories : [];
+  const index = order.findIndex(
+    (category) =>
+      category.id === item.categoryId ||
+      category.name.toLowerCase() === String(item.category || "").toLowerCase(),
+  );
+  return index < 0 ? order.length : index;
 }
 
 export function customerRestaurant(vendor) {
@@ -90,12 +101,26 @@ export function customerRestaurant(vendor) {
       review.rating >= 1 &&
       review.rating <= 5,
   );
+  // Administrative review records never leave the admin API.
+  const {
+    lifecycleHistory: _history,
+    review: _review,
+    suspension: _suspension,
+    publishedBy: _publishedBy,
+    unpublishedBy: _unpublishedBy,
+    temporaryClosure,
+    ...publicVendor
+  } = vendor;
   return {
-    ...vendor,
+    ...publicVendor,
+    temporarilyClosed: Boolean(
+      temporaryClosure &&
+        (!temporaryClosure.until || Date.parse(temporaryClosure.until) > Date.now()),
+    ),
     isOpen:
       vendor.active === false
         ? false
-        : typeof vendor.hours?.enabled === "boolean"
+        : typeof vendor.hours?.enabled === "boolean" || vendor.temporaryClosure
           ? vendorOpen(vendor)
           : null,
     needsProfileImage: !vendor.profileImageId,
@@ -113,8 +138,14 @@ export function customerRestaurant(vendor) {
       createdAt,
     })),
     items: (vendor.items || [])
-      .filter((item) => !item.importSource || productConfirmed(item))
-      .map((item) => ({
+      .filter(
+        (item) =>
+          !item.archived && !item.hidden && (!item.importSource || productConfirmed(item)),
+      )
+      .map((item, position) => ({ item, position }))
+      // Follow the administrator's category order; items keep their order inside it.
+      .sort((a, b) => categoryRank(vendor, a.item) - categoryRank(vendor, b.item) || a.position - b.position)
+      .map(({ item }) => ({
         ...item,
         image:
           item.thumbnailId || item.imageId

@@ -298,6 +298,15 @@ export class AdminRbac {
       )
         this.requireAll(session, ["restaurants.suspend"]);
     }
+    if (
+      action === "vendors/product-flags" &&
+      body.hidden !== undefined &&
+      body.available !== undefined
+    )
+      this.requireAll(session, [
+        "restaurants.availability.manage",
+        "restaurants.menus.manage",
+      ]);
     if (action === "vendors/product") {
       const old = context
         .getState()
@@ -694,6 +703,24 @@ export class AdminRbac {
           ["SUSPENDED", "ACTIVE"].map((status) => [
             "customers/status:" + status,
             requiredFor("customers/status", "POST", { status }),
+          ]),
+        ),
+        ...Object.fromEntries(
+          [
+            "submit",
+            "draft",
+            "close",
+            "reopen",
+            "approve",
+            "request-changes",
+            "reject",
+            "publish",
+            "unpublish",
+            "suspend",
+            "reactivate",
+          ].map((lifecycle) => [
+            "vendors/lifecycle:" + lifecycle,
+            requiredFor("vendors/lifecycle", "POST", { action: lifecycle }),
           ]),
         ),
         ...Object.fromEntries(

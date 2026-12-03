@@ -1,4 +1,7 @@
 export function vendorOpen(vendor, now = new Date()) {
+  const closure = vendor.temporaryClosure;
+  if (closure && (!closure.until || Date.parse(closure.until) > now.getTime()))
+    return false;
   if (!vendor.hours?.enabled) return true;
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-GB", {

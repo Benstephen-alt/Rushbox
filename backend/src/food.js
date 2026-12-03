@@ -35,6 +35,7 @@ export function quoteFood(state, payload) {
       !product ||
       !restaurantPublished(vendor) ||
       !productConfirmed(product) ||
+      product.hidden === true ||
       product.available === false ||
       !vendorOpen(vendor)
     ) {
