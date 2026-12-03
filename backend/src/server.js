@@ -421,6 +421,7 @@ const finance = new FinancialRuntime(financialLedger, financialPricing, {
   payments,
 });
 const financeBanks = new FinancialBankAccounts(finance);
+finance.bankAccounts = financeBanks;
 finance.transfers = new PaystackTransfers(finance, financeBanks);
 finance.treasury = new PaystackTreasury(finance, {
   notify: ({ id, title, ownerIds }) => {
@@ -1543,7 +1544,9 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
             banks: financeBanks.list(financeOwnerId),
             withdrawalRules: financialPricing.require().config.withdrawal,
             withdrawalPolicy: {
-              mode: finance.treasury.policy().mode,
+              mode: member.restaurantId
+                ? finance.treasury.policy().mode
+                : finance.treasury.policy().partnerMode,
               bankChangeHoldHours: finance.treasury.policy().bankChangeHoldHours,
               emergencyPaused: finance.treasury.policy().emergencyPaused,
             },
@@ -1605,6 +1608,7 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
                 body.kind,
                 body,
                 bank,
+                { automaticPartnerRequest: body.kind !== "RESTAURANT_AVAILABLE" },
               );
               return (await finance.treasury.process(withdrawal.id)) || withdrawal;
             }),
@@ -1810,6 +1814,15 @@ const server = transport.createServer(tlsOptions, async (request, response) => {
           ),
         });
       }
+      if (request.url === "/api/partners/banks")
+        return sendJson(200, { banks: await financeBanks.banks() });
+      if (request.url === "/api/partners/bank-verify")
+        return sendJson(
+          200,
+          await financeBanks.verifyApplication(user, body, () =>
+            Boolean(authentication.userForToken(token)),
+          ),
+        );
       if (request.url.startsWith("/api/partners/")) {
         const result = await enqueue(async () => {
           const current = authentication.userForToken(token);

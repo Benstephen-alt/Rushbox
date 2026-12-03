@@ -6,6 +6,7 @@ const defaults = {
   id: "policy",
   revision: 0,
   mode: "MANUAL",
+  partnerMode: "AUTOMATIC",
   emergencyPaused: true,
   automaticThresholdKobo: 0,
   bankChangeHoldHours: 24,
@@ -30,6 +31,7 @@ export class PaystackTreasury {
     this.notify = notify;
     this.automaticLiveApproved = automaticLiveApproved;
     this.queue = Promise.resolve();
+    this.processing = new Map();
     this.lastPoll = 0;
     if (!finance.get("ptPolicy", "policy")) finance.save("ptPolicy", { ...defaults });
   }
@@ -58,6 +60,9 @@ export class PaystackTreasury {
       emergencyPaused: body.emergencyPaused,
       revision: previous.revision + 1,
     };
+    next.partnerMode = body.partnerMode ?? previous.partnerMode;
+    if (!["MANUAL", "AUTOMATIC", "HYBRID"].includes(next.partnerMode))
+      throw financialError("Choose a driver/rider withdrawal approval mode");
     for (const field of [
       "automaticThresholdKobo",
       "operationalReserveKobo",
@@ -247,6 +252,16 @@ export class PaystackTreasury {
     });
   }
   async process(id) {
+    if (this.processing.has(id)) return this.processing.get(id);
+    const pending = this.processRequest(id);
+    this.processing.set(id, pending);
+    try {
+      return await pending;
+    } finally {
+      this.processing.delete(id);
+    }
+  }
+  async processRequest(id) {
     const row = this.finance.get("withdrawals", id),
       policy = this.policy();
     if (!row || policy.emergencyPaused || !this.finance.transfers?.enabled) return row;
@@ -275,28 +290,7 @@ export class PaystackTreasury {
         );
       return row;
     }
-    if (
-      policy.mode === "MANUAL" ||
-      (policy.mode === "HYBRID" && row.amountKobo > policy.automaticThresholdKobo)
-    )
-      return row;
-    if (
-      requiresDual(this.finance.db, "withdrawals", row.amountKobo) ||
-      requiresDual(
-        this.finance.db,
-        row.kind === "RESTAURANT_AVAILABLE" ? "settlements" : "withdrawals",
-        row.amountKobo,
-      ) ||
-      requiresDual(this.finance.db, "highValuePayouts", row.amountKobo)
-    )
-      return row;
-    if (
-      row.kind !== "RESTAURANT_AVAILABLE" &&
-      this.finance.partners.membership &&
-      this.finance.partners.membership(row.ownerId)?.status !== "ACTIVE"
-    )
-      return row;
-    if (row.reviewRequired) return row;
+    if (!this.canAutomaticallyProcess(row)) return row;
     if (row.status === "PENDING")
       this.finance.reviewWithdrawal("automatic-withdrawal-policy", id, {
         status: "APPROVED",
@@ -309,6 +303,45 @@ export class PaystackTreasury {
         "Authorized automatic withdrawal policy processing",
       );
     return row;
+  }
+  canAutomaticallyProcess(row) {
+    const policy = this.policy();
+    if (
+      !row ||
+      policy.emergencyPaused ||
+      !this.finance.transfers?.enabled ||
+      row.reviewRequired ||
+      (this.finance.ledger.environment === "live" &&
+        (!this.automaticLiveApproved || !this.finance.transfers.liveApproved))
+    )
+      return false;
+    const mode =
+      row.automaticPartnerRequest === true &&
+      ["DRIVER_AVAILABLE", "RIDER_AVAILABLE"].includes(row.kind)
+        ? policy.partnerMode
+        : policy.mode;
+    if (
+      !["AUTOMATIC", "HYBRID"].includes(mode) ||
+      (mode === "HYBRID" && row.amountKobo > policy.automaticThresholdKobo)
+    )
+      return false;
+    if (
+      requiresDual(this.finance.db, "withdrawals", row.amountKobo) ||
+      requiresDual(
+        this.finance.db,
+        row.kind === "RESTAURANT_AVAILABLE" ? "settlements" : "withdrawals",
+        row.amountKobo,
+      ) ||
+      requiresDual(this.finance.db, "highValuePayouts", row.amountKobo)
+    )
+      return false;
+    if (
+      row.kind !== "RESTAURANT_AVAILABLE" &&
+      this.finance.partners.membership &&
+      this.finance.partners.membership(row.ownerId)?.status !== "ACTIVE"
+    )
+      return false;
+    return true;
   }
   async monitor() {
     if (

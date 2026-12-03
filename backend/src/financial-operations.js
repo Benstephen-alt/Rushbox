@@ -336,7 +336,13 @@ export class FinancialOperations {
         403,
       );
   }
-  reserveWithdrawal(ownerId, kind, input, bank) {
+  reserveWithdrawal(
+    ownerId,
+    kind,
+    input,
+    bank,
+    { automaticPartnerRequest = false } = {},
+  ) {
     this.requireRecoveryClearance(ownerId);
     this.treasury?.requireAvailable(bank);
     const rules = this.pricing.require().config.withdrawal;
@@ -411,6 +417,9 @@ export class FinancialOperations {
         bankId: bank.id,
         bankVersion: bank.version,
         status: "PENDING",
+        automaticPartnerRequest:
+          automaticPartnerRequest === true &&
+          ["DRIVER_AVAILABLE", "RIDER_AVAILABLE"].includes(kind),
         createdAt: this.ledger.now(),
       });
     });

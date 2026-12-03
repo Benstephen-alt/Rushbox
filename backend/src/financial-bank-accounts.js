@@ -37,6 +37,135 @@ export class FinancialBankAccounts {
   list(ownerId) {
     return this.finance.list("banks", ownerId).map((row) => this.visible(row));
   }
+  applicationBankFingerprint(fields) {
+    return createHash("sha256")
+      .update(
+        JSON.stringify([
+          this.finance.ledger.environment,
+          fields.bankCode,
+          fields.bankAccountNumber,
+          fields.bankName,
+          fields.bankAccountName,
+        ]),
+      )
+      .digest("hex");
+  }
+  validApplication(application) {
+    const fields = this.finance.partners.open(application.secure);
+    return (
+      application.bankVerification?.environment === this.finance.ledger.environment &&
+      application.bankVerification?.ownershipConfirmed === true &&
+      application.bankVerification.fingerprint === this.applicationBankFingerprint(fields)
+    );
+  }
+  async verifyApplication(user, body, sessionValid = () => true) {
+    const application = this.finance.partners.application(body.id, user);
+    if (
+      application.userId !== user.id ||
+      !["DRAFT", "CHANGES_REQUESTED"].includes(application.status)
+    )
+      throw financialError(
+        "Only your editable application bank account can be verified",
+        403,
+      );
+    if (body.ownershipConfirmed !== true)
+      throw financialError("Confirm ownership or authorized use of this bank account");
+    if (!/^\d{10}$/.test(body.accountNumber || ""))
+      throw financialError("Enter a 10-digit Nigerian account number");
+    const bank = (await this.banks()).find((row) => row.code === body.bankCode);
+    if (!bank) throw financialError("Choose a supported bank");
+    const result =
+      this.finance.ledger.environment === "mock"
+        ? { account_number: body.accountNumber, account_name: user.name }
+        : await this.finance.payments.provider.call(
+            `/bank/resolve?account_number=${encodeURIComponent(body.accountNumber)}&bank_code=${encodeURIComponent(bank.code)}`,
+          );
+    if (
+      result.account_number !== body.accountNumber ||
+      typeof result.account_name !== "string" ||
+      !result.account_name.trim()
+    )
+      throw financialError("Paystack could not verify this bank account", 409);
+    return this.finance.ledger.atomic(() => {
+      if (!sessionValid()) throw financialError("Session expired", 401);
+      const current = this.finance.partners.application(body.id, user);
+      const fields = this.finance.partners.open(current.secure);
+      if (
+        !["DRAFT", "CHANGES_REQUESTED"].includes(current.status) ||
+        fields.bankCode !== body.bankCode ||
+        fields.bankAccountNumber !== body.accountNumber
+      )
+        throw financialError("Bank details changed. Save and verify them again", 409);
+      fields.bankName = bank.name;
+      fields.bankAccountName = result.account_name.trim();
+      current.secure = this.finance.partners.seal(fields);
+      current.bankVerificationRequired = true;
+      current.bankVerification = {
+        fingerprint: this.applicationBankFingerprint(fields),
+        environment: this.finance.ledger.environment,
+        ownershipConfirmed: true,
+        verifiedAt: this.finance.ledger.now(),
+      };
+      this.finance.partners.saveApplication(current);
+      this.finance.ledger.audit(
+        user.id,
+        "APPLICATION_BANK_RESOLVED",
+        current.id,
+        null,
+        { bankCode: bank.code, lastFour: body.accountNumber.slice(-4) },
+        "Applicant confirmed bank account ownership and provider resolved the account",
+      );
+      return {
+        accountName: fields.bankAccountName,
+        bankName: bank.name,
+        bankCode: bank.code,
+        lastFour: body.accountNumber.slice(-4),
+        verified: true,
+        simulated: this.finance.ledger.environment === "mock",
+        verifiedAt: current.bankVerification.verifiedAt,
+      };
+    });
+  }
+  activateApplication(application, fields, account, actorId = account.id) {
+    if (!application.bankVerificationRequired) return;
+    if (!this.validApplication(application))
+      throw financialError("Verify application bank details before approval", 409);
+    if (this.list(account.id).some((row) => row.status !== "SUPERSEDED")) return;
+    const normalize = (value) =>
+      value
+        .toLowerCase()
+        .replace(/[^a-z ]/g, " ")
+        .split(/\s+/)
+        .filter(Boolean)
+        .sort()
+        .join(" ");
+    const row = {
+      id: `onboarding:${application.id}`,
+      ownerId: account.id,
+      version: 1,
+      status:
+        normalize(fields.bankAccountName) === normalize(fields.fullName)
+          ? "VERIFIED"
+          : "IDENTITY_REVIEW",
+      encrypted: this.finance.partners.seal({
+        bankCode: fields.bankCode,
+        bankName: fields.bankName,
+        accountNumber: fields.bankAccountNumber,
+        accountName: fields.bankAccountName,
+      }),
+      createdAt: this.finance.ledger.now(),
+      applicationId: application.id,
+    };
+    this.finance.save("banks", row);
+    this.finance.ledger.audit(
+      actorId,
+      "APPLICATION_PAYOUT_BANK_LINKED",
+      row.id,
+      null,
+      { status: row.status, applicationId: application.id },
+      "Approved application linked to its provider-resolved bank account",
+    );
+  }
   async save(user, body, sessionValid = () => true) {
     this.finance.requireActive();
     const member = this.finance.member(user, body.restaurantId ?? null);

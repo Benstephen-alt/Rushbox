@@ -697,6 +697,7 @@ export class PartnerEngine {
           "registration",
           "vehicleOwnership",
           "bankName",
+          "bankCode",
           "bankAccountName",
           "bankAccountNumber",
           "consent",
@@ -710,6 +711,14 @@ export class PartnerEngine {
               throw new Error(`Invalid ${key}`);
             fields[key] = value;
           }
+        if (this.finance?.bankAccounts) application.bankVerificationRequired = true;
+        if (
+          application.bankVerification &&
+          this.finance?.bankAccounts &&
+          application.bankVerification.fingerprint !==
+            this.finance.bankAccounts.applicationBankFingerprint(fields)
+        )
+          application.bankVerification = null;
         application.secure = this.seal(fields);
         application.updatedAt = stamp();
         this.saveApplication(application);
@@ -765,6 +774,11 @@ export class PartnerEngine {
         )
           throw new Error("Only editable applications can be submitted");
         const fields = this.open(application.secure);
+        if (
+          this.finance?.bankAccounts &&
+          !this.finance?.bankAccounts?.validApplication(application)
+        )
+          throw new Error("Verify your bank account before submitting this application");
         for (const key of [
           "fullName",
           "dateOfBirth",
@@ -952,6 +966,12 @@ export class PartnerEngine {
             ...new Set([...(member.approvedApplications || []), application.id]),
           ];
           this.saveMember(member);
+          this.finance?.bankAccounts?.activateApplication(
+            application,
+            fields,
+            account,
+            user.id,
+          );
           if (application.invitationId) {
             const invitation = this.documents("partner_invitations").find(
               (invite) => invite.id === application.invitationId,

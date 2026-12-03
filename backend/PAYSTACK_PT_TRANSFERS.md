@@ -1,6 +1,6 @@
 # Paystack PT account and transfers integration
 
-Updated 1 December 2026. This implementation is prepared for controlled testing, not an approval to operate live wallet funding or disbursements. No production migration, transfer, bank funding or deployment was performed by this change.
+Updated 3 December 2026. See [Partner automatic withdrawals and bank verification](PARTNER_WITHDRAWALS_AND_BANK_VERIFICATION.md) for the driver/rider workflow update. Live funding and transfers still require their configured technical activation and business settings. No production migration, transfer, bank funding or deployment was performed by this change.
 
 ## Architecture and accounting
 
@@ -38,7 +38,7 @@ Provider history is synchronized in explicit pages of 100 records; it is not a c
 1. Authenticate the partner, reauthenticate with their current password, check active approval and the relevant earnings account.
 2. Require a verified destination, ownership/authorized-use confirmation, current bank version and the bank-change hold. Sensitive bank data stays encrypted; mobile/admin displays masked details.
 3. Apply published minimum/maximum/daily limits, configured fees and recovery/debt checks, and atomically reserve earnings with a unique client request reference.
-4. Manual requests remain pending. Automatic/hybrid requests require the configured eligibility, threshold, approval and live activation checks. Existing optional dual approval remains authoritative; it is not disabled here.
+4. Older and restaurant requests keep the general manual/automatic/hybrid policy. New authenticated driver/rider self-service requests use the separate partner policy (default AUTOMATIC). Automatic/hybrid requests require eligibility, threshold, approval and live activation checks. Existing optional dual approval remains authoritative; it is not disabled here.
 5. Before any transfer submission, refresh the real provider NGN balance. Under a serialized treasury queue, subtract retained commitments, the operational reserve and the configured per-transfer fee reserve. Insufficient funds leave an approved request in Awaiting transfer funds with the earnings reservation intact.
 6. Persist the transfer reference before contacting Paystack. Unknown outcomes keep that reference and reservation; retries reconcile rather than create a new transfer.
 7. Independently verify reference, amount, environment, currency and recipient. Acceptance/pending/OTP responses do not mean success. Verified success consumes the reservation; verified failure releases it once; verified reversal restores it once.

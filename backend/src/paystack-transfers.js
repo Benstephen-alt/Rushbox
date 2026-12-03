@@ -30,7 +30,6 @@ export class PaystackTransfers {
     if (bank.status !== "VERIFIED")
       throw financialError("A verified payout bank account is required", 409);
     const existing = this.finance.get("paystackRecipients", bank.id);
-    if (existing && existing.bankVersion === bank.version) return existing.code;
     const details = this.finance.partners.open(bank.encrypted);
     const resolved = await this.finance.payments.provider.call(
       `/bank/resolve?account_number=${encodeURIComponent(details.accountNumber)}&bank_code=${encodeURIComponent(details.bankCode)}`,
@@ -44,6 +43,7 @@ export class PaystackTransfers {
         "Bank account verification changed. Review the payout destination.",
         409,
       );
+    if (existing && existing.bankVersion === bank.version) return existing.code;
     const data = await this.finance.payments.provider.call("/transferrecipient", {
       type: "nuban",
       name: details.accountName,
@@ -100,11 +100,33 @@ export class PaystackTransfers {
       this.finance.requireRecoveryClearance(next.ownerId);
       if (next.status !== "APPROVED")
         throw financialError("Withdrawal status changed", 409);
+      const currentBank = this.finance.get("banks", next.bankId);
+      if (
+        !currentBank ||
+        currentBank.status !== "VERIFIED" ||
+        currentBank.version !== next.bankVersion
+      )
+        throw financialError("Payout bank changed. Review the withdrawal", 409);
+      this.finance.treasury?.requireAvailable(currentBank);
+      if (
+        actor === "automatic-withdrawal-policy" &&
+        !this.finance.treasury?.canAutomaticallyProcess(next)
+      )
+        throw financialError(
+          "Automatic payout authorization changed. Review the withdrawal",
+          409,
+        );
+      if (
+        next.kind !== "RESTAURANT_AVAILABLE" &&
+        this.finance.partners.membership &&
+        this.finance.partners.membership(next.ownerId)?.status !== "ACTIVE"
+      )
+        throw financialError("Active partner approval is required for payout", 403);
       const updated = {
         ...next,
         status: "PROCESSING",
         provider: "paystack",
-        transferReference: `RB-PAYOUT-${randomUUID()}`,
+        transferReference: `rb-payout-${randomUUID()}`,
         recipientCode: recipient,
         updatedAt: this.finance.ledger.now(),
         providerStatus: "INITIATING",

@@ -60,7 +60,8 @@ function setup(t, kind = "DRIVER_AVAILABLE") {
       status: 502,
       providerHttpStatus: httpStatus,
       providerMessage: message,
-      providerRejected: httpStatus >= 400 && httpStatus < 500 && ![408, 429].includes(httpStatus),
+      providerRejected:
+        httpStatus >= 400 && httpStatus < 500 && ![408, 429].includes(httpStatus),
     });
   finance.payments = {
     provider: {
@@ -74,6 +75,7 @@ function setup(t, kind = "DRIVER_AVAILABLE") {
             details: { account_number: "0123456789", bank_code: "058" },
           };
         if (path === "/transfer") {
+          assert.match(body.reference, /^[a-z0-9_-]{16,50}$/);
           submissions++;
           if (timeout) throw Error("timeout");
           if (initiation) throw providerError(...initiation);
@@ -189,7 +191,10 @@ test("a transfer Paystack refused is released only once Paystack confirms it doe
   let row = f.finance.get("withdrawals", f.row.id);
   assert.equal(row.status, "PROCESSING");
   assert.equal(row.providerStatus, "INITIATION_REJECTED");
-  assert.equal(row.providerMessage, "You cannot initiate third party payouts at this time");
+  assert.equal(
+    row.providerMessage,
+    "You cannot initiate third party payouts at this time",
+  );
   // An uncertain verification keeps the funds reserved.
   await assert.rejects(f.transfers.reconcile(f.row.id));
   assert.equal(f.ledger.balance("WITHDRAWAL_RESERVED", f.row.id), 21000);
@@ -206,7 +211,11 @@ test("a transfer Paystack refused is released only once Paystack confirms it doe
   assert.equal(f.submissions(), 1);
 });
 test("uncertain initiation failures are never released, even if verification finds nothing", async (t) => {
-  for (const [httpStatus, timedOut] of [[500, false], [429, false], [0, true]]) {
+  for (const [httpStatus, timedOut] of [
+    [500, false],
+    [429, false],
+    [0, true],
+  ]) {
     const f = setup(t);
     if (timedOut) f.timeout();
     else f.refuse(httpStatus, "Server error");
@@ -232,4 +241,51 @@ test("a failed check after an accepted transfer is never treated as a refusal", 
   f.status("success");
   await f.transfers.reconcile(f.row.id);
   assert.equal(f.finance.get("withdrawals", f.row.id).status, "PAID");
+});
+
+test("bank replacement or suspension during recipient verification cannot submit a transfer", async (t) => {
+  for (const change of ["bank", "suspension"]) {
+    const f = setup(t);
+    f.transfers.recipient = async () => {
+      if (change === "bank")
+        f.finance.save("banks", {
+          ...f.finance.get("banks", f.row.bankId),
+          status: "SUPERSEDED",
+        });
+      else f.finance.partners.membership = () => ({ status: "SUSPENDED" });
+      return "RCP_fixture";
+    };
+    await assert.rejects(
+      () =>
+        f.transfers.send(
+          "admin-2",
+          f.row.id,
+          "Check final authorization before provider submission",
+        ),
+      /changed|Active partner/,
+    );
+    assert.equal(f.submissions(), 0);
+    assert.equal(f.finance.get("withdrawals", f.row.id).status, "APPROVED");
+    assert.equal(f.ledger.balance("WITHDRAWAL_RESERVED", f.row.id), 21000);
+  }
+});
+
+test("a cached recipient cannot bypass current provider bank-name verification", async (t) => {
+  const f = setup(t);
+  f.finance.save("paystackRecipients", {
+    id: f.row.bankId,
+    bankVersion: 1,
+    code: "RCP_fixture",
+  });
+  const provider = f.finance.payments.provider;
+  const call = provider.call;
+  provider.call = async (path, body) =>
+    path.startsWith("/bank/resolve")
+      ? { account_number: "0123456789", account_name: "Different Account Holder" }
+      : call(path, body);
+  await assert.rejects(
+    () => f.transfers.send("admin-2", f.row.id, "Reject changed provider bank identity"),
+    /verification changed/,
+  );
+  assert.equal(f.submissions(), 0);
 });

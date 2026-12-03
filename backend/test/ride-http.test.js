@@ -483,6 +483,7 @@ test(
               registration: "FIXTURE-1",
               vehicleOwnership: "PARTNER_OWNED",
               bankName: "Fixture bank",
+              bankCode: "MOCK",
               bankAccountName: "Fixture account",
               bankAccountNumber: "0123456789",
               consent: true,
@@ -524,6 +525,16 @@ test(
         headers: { Cookie: customerCookie },
       });
       assert.equal(deniedDocument.status, 404);
+      await request(
+        "/api/partners/bank-verify",
+        {
+          id: draft.id,
+          bankCode: "MOCK",
+          accountNumber: "0123456789",
+          ownershipConfirmed: true,
+        },
+        applicantCookie,
+      );
       await request("/api/partners/submit", { id: draft.id }, applicantCookie);
       await request(
         "/api/admin/partners/review",

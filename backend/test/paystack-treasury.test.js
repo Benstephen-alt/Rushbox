@@ -76,7 +76,7 @@ function setup(t) {
     providerFeeReserveKobo: 1000,
     reason: "Enable isolated test withdrawal policy",
   });
-  function request(id, kind = "DRIVER_AVAILABLE") {
+  function request(id, kind = "DRIVER_AVAILABLE", automaticPartnerRequest = false) {
     const bank = {
       id: "bank-" + id,
       ownerId: id,
@@ -98,6 +98,7 @@ function setup(t) {
       kind,
       { requestId: "request-" + id.padEnd(20, "0"), amountKobo: 20000 },
       bank,
+      { automaticPartnerRequest },
     );
   }
   return {
@@ -179,6 +180,23 @@ test("manual and hybrid approval retain requests; automatic uses eligible reques
   });
   await s.treasury.process(row.id);
   assert.equal(s.sends(), 1);
+});
+
+test("new driver and rider self-service requests process automatically without changing older or restaurant approvals", async (t) => {
+  for (const kind of ["DRIVER_AVAILABLE", "RIDER_AVAILABLE"]) {
+    const s = setup(t);
+    const old = s.request("old");
+    await s.treasury.process(old.id);
+    assert.equal(s.sends(), 0);
+    const next = s.request("new", kind, true);
+    await Promise.all([s.treasury.process(next.id), s.treasury.process(next.id)]);
+    assert.equal(s.sends(), 1);
+    assert.equal(s.finance.get("withdrawals", next.id).status, "PROCESSING");
+    const restaurant = s.request("restaurant", "RESTAURANT_AVAILABLE", true);
+    assert.equal(restaurant.automaticPartnerRequest, false);
+    await s.treasury.process(restaurant.id);
+    assert.equal(s.sends(), 1);
+  }
 });
 
 test("bank changes hold withdrawals and live automation requires separate approval", async (t) => {
